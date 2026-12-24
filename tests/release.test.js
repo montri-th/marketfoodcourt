@@ -17,7 +17,9 @@ test('one product id, one version and one cache tag', () => {
   assert.equal(pkg.name, 'citymeter-market-food-court');
   assert.equal(brief.productId, pkg.name);
   assert.match(readText('scripts/build-handoff.mjs'), /productId: 'citymeter-market-food-court'/);
-  assert.equal(pkg.version, '0.1.0');
+  assert.match(pkg.version, /^0\.1\.\d+$/);
+  assert.equal(brief.releases.at(-1).version, pkg.version, 'the newest release of the brief is the version of the package');
+  for (const r of brief.releases.slice(1)) assert.ok(readText('AGENTS.md').includes(`Release ${r.version} (${r.date}): ${r.note}.`), `AGENTS.md names release ${r.version}`);
   assert.equal(intent.productVersion, pkg.version); assert.equal(brief.productVersion, pkg.version);
   const tags = [...new Set([...html.matchAll(/\?v=([0-9]{8}-r[0-9]+)/g)].map(x => x[1]))];
   assert.equal(tags.length, 1);
@@ -58,7 +60,7 @@ test('the page says Thai and English, stays out of search engines, and names the
   assert.equal((html.match(/<meta name="robots" content="noindex, nofollow">/g) || []).length, 1);
   assert.match(html, /<p class="eyebrow">CITYMETER · LOCATION<\/p>/);
   assert.equal(brief.registry.datasetGroup, 'Location');
-  assert.equal(brief.published, false, 'the brief does not say the demo is live');
+  assert.equal(brief.published, undefined); assert.equal(brief.publication.record, 'handoff/VERIFICATION.md', 'what is live is said in one place, the verification record');
 });
 
 test('the machine brief carries the data’s own figures and receipts', () => {

@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {realModel} from './helpers.js';
+import {realModel, readText} from './helpers.js';
 import {NO_SELECTION, normalizeSelection, levelOf, CHILD_LEVEL, currentArea, parentSelection, areaRows, childrenOf, areaKey, levelNouns, summarizeChildren, rankChildren,
-  ahaSize, buildAha, buildDistrictInsight} from '../js/hierarchy.js';
+  ahaSize, buildAha, buildDistrictInsight, labelItems} from '../js/hierarchy.js';
+import {buildScale, classify} from '../js/scales.js';
+import {buildRankingModel} from '../js/chart-model.js';
 import {filterRows, inTotals, perCapita} from '../js/model.js';
 
 const m = realModel();
@@ -93,4 +95,52 @@ test('a district against its province: its listings per 10,000 people, the ratio
   assert.ok(Math.abs(i.ratio - i.perCapita / i.provincePerCapita) < 1e-12);
   assert.equal(i.rank, 1); assert.equal(i.siblings, 25);
   assert.equal(buildDistrictInsight(m, totals, NO_SELECTION), null);
+});
+
+/** The compared areas the way js/app.js comparisonModel builds them: count, value class, rank by the measure, focus, selection. */
+function compared(rows, sel, {metric = 'count', focus = null, selectedDistrict = -1} = {}) {
+  const summary = summarizeChildren(m, inTotals(rows), sel);
+  const value = c => (metric === 'capita' ? c.perCapita : c.count);
+  const classes = buildScale(summary.map(value), {metric});
+  const rank = new Map(rankChildren(summary, metric).map((c, i) => [c.index, i + 1]));
+  const items = summary.map(c => ({...c, state: classify(value(c), classes).state, rank: rank.get(c.index), quiet: focus ? !focus.includes(c.index) : false,
+    selected: c.level === 'district' && c.index === selectedDistrict}));
+  return {items, classes};
+}
+
+test('an area at zero gets no map label; the selected area keeps its own; zero stays in the model, the legend and the readings', () => {
+  // A search that leaves one listing: one province has it, 76 are at zero.
+  const one = filterRows(m.rows, {search: 'โซนจิงโจ้'});
+  assert.deepEqual(one.map(r => r.id), ['SC-003151']);
+  const cti = one[0].p, country = compared(one, NO_SELECTION);
+  assert.equal(country.items.length, 77, 'every province is still in the model');
+  assert.equal(country.items.filter(i => i.count === 0 && i.state === 'measured_zero').length, 76, 'with its zero state, which the map colours');
+  assert.equal(country.classes.zeroCount, 76, 'and the legend keeps its zero swatch');
+  const ranking = buildRankingModel(m, inTotals(one), NO_SELECTION);
+  assert.equal(ranking.children.length, 77); assert.equal(ranking.withPlaces, 1, 'the charts’ reading keeps the provinces at zero');
+  const labels = labelItems(country.items);
+  assert.deepEqual(labels.map(i => [i.name, i.count]), [['จันทบุรี', 1]], 'one label, for the province that has the listing');
+  assert.ok(labels.every(i => i.count > 0 || i.selected), 'no label reads zero');
+  // The same under the other measure: the test is on the count of listings.
+  assert.deepEqual(labelItems(compared(one, NO_SELECTION, {metric: 'capita'}).items).map(i => i.name), ['จันทบุรี']);
+  // Districts: only the district that has the listing — and the selected district, even at zero, first.
+  const inProvince = {province: cti, district: -1};
+  const districts = compared(one, inProvince);
+  assert.ok(districts.items.length > 1 && districts.items.filter(i => i.count === 0).length === districts.items.length - 1);
+  assert.deepEqual(labelItems(districts.items).map(i => i.index), [one[0].d]);
+  const empty = districts.items.find(i => i.count === 0).index;
+  const withSelection = labelItems(compared(one, inProvince, {selectedDistrict: empty}).items);   // a selected district is compared with its siblings
+  assert.deepEqual(withSelection.map(i => [i.index, i.count, i.selected]), [[empty, 0, true], [one[0].d, 1, false]], 'the selected area first, zero or not');
+  // No filter: every province has listings, so every province may claim a label, by rank.
+  const all = labelItems(compared(m.rows, NO_SELECTION).items);
+  assert.equal(all.length, 77); assert.deepEqual(all.slice(0, 3).map(i => i.area.abbr), ['BKK', 'CMI', 'CBI']);
+  // A filter that leaves only rows kept out of area totals leaves every total at zero: no label at all.
+  assert.deepEqual(labelItems(compared(filterRows(m.rows, {cohort: 'duplicate_hold'}), NO_SELECTION).items), []);
+  // Order: the selected area, then the areas in focus, then by rank of the measure.
+  const order = labelItems([{index: 1, count: 5, rank: 2, quiet: true}, {index: 2, count: 9, rank: 1, quiet: true}, {index: 3, count: 1, rank: 4, quiet: false},
+    {index: 4, count: 0, rank: 5, quiet: true, selected: true}, {index: 5, count: 0, rank: 6, quiet: false}, {index: 6, count: 2, rank: 3, quiet: true}]);
+  assert.deepEqual(order.map(i => i.index), [4, 3, 2, 1, 6]);
+  // The map's labels are made from this list and from nothing else.
+  assert.match(readText('js/app.js'), /function labelModel\(\) \{\n  const c = state\.compare;\n  return labelItems\(c\.items\)\.map\(/);
+  assert.match(readText('js/app.js'), /state\.labels\?\.update\(state\.showAreas \? labelModel\(\) : \[\]/);
 });

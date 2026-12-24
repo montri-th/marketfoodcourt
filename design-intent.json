@@ -1,6 +1,6 @@
 {
   "artifact": "CityMETER Market and Food Court — every market and food court listing of the CityMETER research register with its status in the register, against the people of each area, from the country down to the district",
-  "productVersion": "0.1.0",
+  "productVersion": "0.1.1",
   "updatedOn": "2026-12-25",
   "derivedFrom": "CityMETER Grocery 0.5.2 (the demo kind “many points”: same layout, design system and code; docs/new-demo/STARTER.md of the demo hub)",
   "ldsVersion": "0.9.7",
@@ -55,9 +55,9 @@
     "empty, map-failure, geometry-failure and load-error paths with actions"
   ],
   "validation": {
-    "status": "release 0.1.0 verification recorded in handoff/VERIFICATION.md",
+    "status": "release 0.1.1 verification recorded in handoff/VERIFICATION.md",
     "renderedHarness": "Playwright + MapLibre 5.6.2 bytes + stub TileJSON with empty tiles; 1440×900 and 393×740; light and dark; Thai and English",
-    "liveChecks": "none yet — the demo is not published; the real-tile look is confirmed only on the live site",
+    "liveChecks": "recorded in section 8 of handoff/VERIFICATION.md after each publication; the real-tile look is confirmed only on the live site",
     "scope": "Applied LDS assets, fonts and actual rendered interfaces. No blanket LDS, CVD, native-device or market-completeness claim."
   },
   "layoutContract": {
@@ -75,7 +75,7 @@
     "massing": "city tier (OSM heights, quiet, 3D only) and a rounded focus tier around the open place or a compact open district; context only, never data and never a market's own building",
     "camera": "plan for anything wider than 0.3°, for areas on mobile portrait and with 3D off · city (pitch 56, bearing 28) for a compact district · model (pitch 60, FOV 14) around an open place",
     "breadcrumb": "ประเทศไทย › จังหวัด › อำเภอ/เขต with production keys (province abbreviation, district code); a listing is the heading, not a crumb",
-    "areaLabels": "ink chips (--area-label-* tokens, display font, level pictogram, value badge); quiet labels faded"
+    "areaLabels": "ink chips (--area-label-* tokens, display font, level pictogram, value badge); quiet labels faded; a label only for an area that holds a listing under the current filters, or for the selected area — an area at zero keeps its zero colour and gets no label (0.1.1)"
   },
   "chartContract": {
     "ranking": "the compared areas: share of the listings against share of the people, or listings per 10,000 people; bars read the map's 41-sample colours; every mark a real button",

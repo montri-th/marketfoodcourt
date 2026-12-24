@@ -2,6 +2,8 @@
 
 Started 2026-12-24 (release 0.1.0), at the owner's request for a demo web of every dataset of the dataset registry.
 
+Release 0.1.1 (2026-12-25): no map label for an area at zero: a label only for an area that holds a listing under the current filters, or for the selected area.
+
 This repository is the “many points” kind of the CityMETER demo family: the code of CityMETER · Grocery 0.5.2 (montri-th/grocery @ e83e5eb) carried to markets and food courts with the demo hub's recipe (montri-th/CityMETER `docs/new-demo/STARTER.md`): the same layout, camera, panels, map code and family rules. Read the AGENTS.md of Grocery for the history behind each rule. What belongs to this dataset is in `js/dataset.js`, `scripts/build-data.py`, `data/` and the documents; everything else in `js/` is the kind's code and should stay the same in every demo of the kind.
 
 ## Family rules
@@ -16,6 +18,7 @@ This repository is the “many points” kind of the CityMETER demo family: the 
 - Discovery: every page carries `<meta name="robots" content="noindex, nofollow">`; no robots.txt block, no sitemap, no canonical to landometer.com (`tests/discovery-and-group.test.js`).
 - Area for Thai readers is ไร่ or ตร.กม., never hectares.
 - Every figure carries dataset · source · date · boundary: each view ends with exactly one provenance line (`js/panel.js` `footLine`), which also names the source of the area context when it shows.
+- Map labels (0.1.1): under the current filters, the search included, an area gets a label only when it holds a listing, or when it is the selected area. An area at zero keeps its zero colour on the map, its swatch in the legend and its line in the charts; it gets no label (`js/hierarchy.js` `labelItems`, `tests/hierarchy.test.js`).
 - Charts: matrix cells are equal in size; only the number and its colour carry meaning. No CSV download control. No decorative brackets or coloured left rails. Visible focus everywhere.
 - Review actual Thai and English at desktop and 393 px in light and dark before claiming a change is done; local renders are not proof of a live release — run `npm run verify:live` and look at the live page.
 - Anything that needs editing in the research register is done there by the research team, then published by CityMETER · Shopping Center and rebuilt here with `scripts/build-data.py`; never patch `data/` by hand.

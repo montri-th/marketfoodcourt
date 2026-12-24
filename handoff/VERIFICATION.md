@@ -1,10 +1,12 @@
-# Verification record — Market and Food Court 0.1.0 (2026-12-25)
+# Verification record — Market and Food Court 0.1.1 (2026-12-25)
 
-Everything below was checked on a local copy of this tree. Nothing is published: there is no repository, no live URL and
-no entry in the family menu yet, so there is no live check in this record. A local result is not evidence about a live page.
+Sections 1 to 7 were checked on a local copy of this tree; what was checked on the live page is in section 8. A local
+result is not evidence about a live page. The page has no entry in the family menu yet.
 Each level is reported by itself; none of them is a blanket statement about accessibility or the design system.
 
-Release under test: version `0.1.0` · cache tag `20261225-r1` · data built on 2026-12-25 from the registry as of 2026-12-14.
+Release under test: version `0.1.1` · cache tag `20261225-r2` · data built on 2026-12-25 from the registry as of 2026-12-14.
+Release 0.1.1 changes one rule: no map label for an area at zero (`js/hierarchy.js` `labelItems`). The data files are those
+of 0.1.0, byte for byte.
 
 ## 1. Inputs and receipts
 
@@ -53,7 +55,7 @@ An independent script (not the builder) recounted the registry file with the reg
 
 ## 4. Unit tests
 
-`npm test` (Node 22.23.5): **173 passed, 0 failed, 0 skipped**, 24 files. `tests/shell.test.js` is the family's test with
+`npm test` (Node 22.23.5): **174 passed, 0 failed, 0 skipped**, 24 files. `tests/shell.test.js` is the family's test with
 stand-in fixture ids (65 tests), carried byte for byte and never edited here.
 
 ## 5. The hub's checker for a new demo
@@ -65,7 +67,7 @@ PASS files        14 files
 PASS shell        24 files of citymeter-shell 0.7.7
 PASS discovery    robots noindex, nofollow
 PASS languages    citymeter:languages = th en
-PASS versions     versions {"package":"0.1.0","designIntent":"0.1.0","brief":"0.1.0"} · cache tags in index.html 20261225-r1 · releaseTag 20261225-r1 · delivery.cacheTag ?v=20261225-r1
+PASS versions     versions {"package":"0.1.1","designIntent":"0.1.1","brief":"0.1.1"} · cache tags in index.html 20261225-r2 · releaseTag 20261225-r2 · delivery.cacheTag ?v=20261225-r2
 PASS identity     citymeter-market-food-court · Market and Food Court · https://montri-th.github.io/marketfoodcourt/ · citymeter-marketfoodcourt-theme
 PASS trend        uses ./shell/trend.js · own files 0 · context sets population
 PASS trend-files  no file of its own
@@ -81,7 +83,7 @@ server beside a copy of CityMETER · Administrative Area (for the area-context p
 MapLibre GL JS 5.6.2 supplied from a local copy, and an empty basemap: the tile host was not reached, so **basemap
 tiles, labels and context buildings were not rendered**. Every other outside request was blocked.
 
-The four views, after the last change to the tree:
+The four views, after the last change of release 0.1.0:
 
 | View | Ready (ms) | Console errors | Failed requests | Words without English | Thai left on the English page | Clipped or off-screen text |
 |---|---|---|---|---|---|---|
@@ -109,14 +111,17 @@ rendered again. Five shots of the changed line (one listing in English and Thai,
 languages): ready 0.9–2.1 s, 0 console errors, 0 failed requests, 0 words without English; all five were looked at —
 the site's name, “ชื่อเว็บไซต์ของแหล่งที่ทะเบียนอ้าง”, the reason, no link.
 
+Release 0.1.1, two views in the same harness: a search that leaves one listing (Thai, dark, 1440×900) shows one label,
+“จันทบุรี 1”, and none at zero, while the legend keeps its zero swatch; the English phone view. Both: 0 console errors,
+0 failed requests, 0 words without English; the first was looked at. The other views above were not rendered again.
+
 Flags the harness raises that come with the demo kind (the same in CityMETER · Grocery, not changed here): the inline
 area links inside a sentence are 20–25 px high (a text link, not a button); the numbers inside the type matrix are 11 px;
 the phone data button keeps a hidden label of size 0.
 
 ## 7. Not checked
 
-- Anything live: the page is not published. Byte parity with a deployed copy, the family menu on every page and
-  `scripts/verify-live.mjs` wait for publication.
+- The family menu on every page: this demo is not in it yet.
 - Real basemap tiles, map labels and context buildings; 3D mode on real buildings; pins at street zoom over a real
   basemap.
 - A real phone or a real desktop browser other than headless Chrome; Safari and Firefox.
@@ -127,9 +132,12 @@ the phone data button keeps a hidden label of size 0.
 - The English wording is a draft translation; nobody outside this build has read it.
 - No listing was checked on site. The opening status of 3,958 of the 4,084 listings that pass the count rule still
   reads “waiting for review” in the registry.
-- `scripts/build-handoff.mjs` (the hash manifest and the bundle) was not run: it reads a git repository, and this tree
-  has none yet.
+- `scripts/build-handoff.mjs` (the hash manifest and the bundle) was not run for this release.
 
 ## 8. Live
 
-Empty. To be filled after publication, with the commit and the checks on the live URL.
+- Release 0.1.0 was published on GitHub Pages on 2026-12-25 (commit `36b3d2e`): 207 of 207 served files equal the repository
+  byte for byte (01:14, Asia/Bangkok). Looked at in Chrome: the page loads with the base map, 4,361 · 4,084 · 277 show, no
+  English text missing.
+- Release 0.1.1: the byte check and the walk of the live page are recorded with the next change of this file, because a
+  file cannot record the check of its own commit.

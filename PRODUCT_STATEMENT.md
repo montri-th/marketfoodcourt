@@ -10,7 +10,7 @@ Winning strategy ของชุดข้อมูลนี้ตามโคร
 | Dataset | Market and Food Court — รายการตลาดและศูนย์อาหารในทะเบียนวิจัยของ CityMETER รายรายการ จังหวัด และอำเภอ |
 | ทะเบียน | ทะเบียนชุดข้อมูล CityMETER `research.TH.market_food_court` กลุ่ม **Location** |
 | รุ่นเอกสาร | 0.1 · 25 ธ.ค. 2569 |
-| สถานะ | เดโมจากข้อมูลวิจัย ยังไม่เผยแพร่ · ไม่ใช่ production และยังไม่มี dataset id ใน production (`marketFoodCourt` เป็นข้อเสนอของ repo นี้) |
+| สถานะ | เดโมจากข้อมูลวิจัย · สถานะการเผยแพร่อยู่ใน `handoff/VERIFICATION.md` · ไม่ใช่ production และยังไม่มี dataset id ใน production (`marketFoodCourt` เป็นข้อเสนอของ repo นี้) |
 | ผู้รับผิดชอบ | Landometer · CityMETER |
 
 ## 1. Highlight

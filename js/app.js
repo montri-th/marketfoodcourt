@@ -35,7 +35,7 @@
  */
 import {registerDataNames, say, placeName, otherName} from './lang.js';
 import {buildModel, filterRows, inTotals, registerSummary, hasPoint, districtNoun, perCapita, withNoun, statusOf, countLabel, subjectOf, COHORTS, COHORT_CHIPS, FLAG_POINT_CONFLICT} from './model.js';
-import {NO_SELECTION, normalizeSelection, levelOf, parentSelection, areaRows, childrenOf, summarizeChildren, rankChildren, buildAha, levelNouns, areaKey, CHILD_LEVEL} from './hierarchy.js';
+import {NO_SELECTION, normalizeSelection, levelOf, parentSelection, areaRows, childrenOf, summarizeChildren, rankChildren, buildAha, levelNouns, areaKey, CHILD_LEVEL, labelItems} from './hierarchy.js';
 import {buildScale, classify, formatMetric, METRICS} from './scales.js';
 import {rampHTML} from './ramp-legend.js';
 import {renderInsightChart} from './charts.js';
@@ -715,9 +715,10 @@ function areaLayerModel() {
   return {province: provinces, district: districts};
 }
 
+/** The labels of the compared areas: areas with a listing in the rows on view, and the selected area (js/hierarchy.js labelItems). */
 function labelModel() {
   const c = state.compare;
-  return c.items.map(i => {
+  return labelItems(c.items).map(i => {
     const value = state.metric === 'capita' ? (i.perCapita == null ? '—' : formatMetric(i.perCapita, 'capita')) : num(i.count);
     const valueText = state.metric === 'capita' ? (i.perCapita == null ? 'ไม่มีข้อมูลประชากร' : `${formatMetric(i.perCapita, 'capita')} รายการต่อ 1 หมื่นคน`) : `${num(i.count)} รายการ`;
     return {index: i.index, level: i.level, key: i.key, name: i.name, center: i.area.label || null, valueLabel: value, aria: `${i.name}: ${valueText} กดเพื่อดูพื้นที่นี้`,

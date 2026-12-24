@@ -112,6 +112,19 @@ export function rankChildren(summary, metric = 'count') {
   return [...summary].sort((a, b) => value(b) - value(a) || b.count - a.count || a.name.localeCompare(b.name, 'th') || String(a.key).localeCompare(String(b.key)));
 }
 
+/**
+ * The compared areas that get a label on the map, in the order the labels claim their room: an area with at least one
+ * listing in the rows on view (search and every other filter applied), and the selected area whatever its count. An
+ * area at zero keeps its zero colour on the map, its swatch in the legend and its line in the charts' readings, but no
+ * label: a map of “0” badges says nothing (0.1.1, at the owner's request). The test is on the count of listings for
+ * both measures — an area with listings and no number of people keeps its label. Order: the selected area, then the
+ * areas in focus, then by rank of the measure on view.
+ */
+export function labelItems(items) {
+  return items.filter(i => i.selected || i.count > 0)
+    .sort((a, b) => Number(Boolean(b.selected)) - Number(Boolean(a.selected)) || Number(!b.quiet) - Number(!a.quiet) || (a.rank ?? 1e9) - (b.rank ?? 1e9));
+}
+
 /** How many top children the Aha names: 3 with ≥ 9 children, 2 with ≥ 4, else 1. */
 export const ahaSize = n => (n >= 9 ? 3 : n >= 4 ? 2 : 1);
 
