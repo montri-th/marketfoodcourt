@@ -25,8 +25,8 @@
  * count / density.capita families; every drawn reference point a WebGL dot (places-layer.js), HTML pins with names
  * from zoom 14 (pins.js); two-tier city massing in 3D as context (massing.js); camera presets (camera.js). A point is
  * the registry's reference point of the place, not field verified and never an entrance; a point the registry records
- * but has not selected carries the “position not verified” cue; a building on the map is context, never the market's
- * own building.
+ * but has not selected carries the “position not verified” cue; a building on the map is context, except for a market
+ * with a checked site in CityMETER · Shopping Center: every building of that site is drawn in the colour of the open place.
  *
  * URL state (own names, inside): search, kind, cohort, province, district, areas, metric, view, place, view3d, t —
  * written in the shared grammar d · at · e · m · f.* · focus · view · v3d · t by citymeter-shell (js/shell/url.js), one
@@ -47,6 +47,7 @@ import {kindMix, buildDistrictProfile, buildPlaceDetail, productionURL, byName} 
 import {renderOverview, renderDistrict, renderPlace, renderFilterChips, link, esc, num, thaiDate} from './panel.js';
 import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE} from './map-style.js';
 import {installMassing, outerRings} from './massing.js';
+import {installSiteCampus} from './shell/venue-campus.js';
 import {presetFor, applyPreset, fitPitched, framePoint} from './camera.js';
 import {buildBreadcrumb, renderBreadcrumb, breadcrumbText} from './breadcrumb.js';
 import {createCodec, createNavigator, parseTime} from './shell/url.js';
@@ -175,6 +176,7 @@ function applyTheme() {
     state.loaded = false;
     state.places?.dispose(); state.places = null;
     state.areas?.dispose(); state.areas = null;
+    state.campus?.dispose(); state.campus = null;
     state.massing?.dispose(); state.massing = null;
     state.mapTheme = next;
     state.map.setStyle(buildMapStyle(next), {diff: false});
@@ -769,8 +771,36 @@ function updateSpatialLayers() {
   const childLevel = state.compare.childLevel;
   state.labels?.update(state.showAreas ? labelModel() : [], {minZoom: 0, maxZoom: LABEL_MAX_ZOOM[childLevel] ?? 16, detailZoom: FILL_MAX_ZOOM[childLevel] ?? 14.5});
   updatePins();
-  const {regions, anchors} = massingInput();
-  state.massing?.update({regions, hosts: [], anchors, enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat})?.catch(e => console.warn('Massing', e));
+  state.campus?.update({places: campusPlaces()});
+  const site = state.campus?.rings() || [], {regions, anchors} = massingInput();
+  $('legend-site').hidden = !site.length;
+  state.massing?.update({regions: site.length ? [...regions, boxRound(site)] : regions, hosts: site, anchors, enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat})?.catch(e => console.warn('Massing', e));
+}
+
+/** The open market, by its id: a market with a checked site in CityMETER · Shopping Center shows every building of the site. */
+function campusPlaces() {
+  const r = state.panel.mode === 'place' ? rowByKey(state.panel.id) : null, key = r?.key || '';
+  if (campusPlaces.key !== key) { campusPlaces.key = key; campusPlaces.n = 0; state.moved = false; }
+  return r && hasPoint(r) ? [{id: r.key, siteId: r.key, label: '', lon: r.lon, lat: r.lat, province: M().provinces[r.p]?.code || '', rowIds: [r.key]}] : [];
+}
+/** One box (a closed ring) round a set of rings. */
+function boxRound(rings) {
+  const xs = rings.flat().map(p => p[0]), ys = rings.flat().map(p => p[1]), d = 0.0008;
+  const w = Math.min(...xs) - d, e = Math.max(...xs) + d, s = Math.min(...ys) - d, n = Math.max(...ys) + d;
+  return [[w, s], [e, s], [e, n], [w, n], [w, s]];
+}
+/** The site arrived after the camera did: frame it once it is whole, at most twice, never after the reader has moved the map. */
+function onCampus() {
+  updateSpatialLayers();
+  clearTimeout(onCampus.timer);
+  const key = campusPlaces.key;
+  onCampus.timer = setTimeout(() => {
+    const site = state.campus?.rings() || [];
+    if (!state.map || !site.length || state.moved || key !== campusPlaces.key || campusPlaces.n >= 2) return;
+    campusPlaces.n++;
+    const ring = boxRound(site), bounds = ring.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(ring[0], ring[0])), [dx, dy] = sheetOffset();
+    fitPitched(state.map, bounds, {preset: cameraPreset(), points: site.flat().map(([x, y]) => [x, y, 0]), padding: {top: 90, left: 40, right: 60 + Math.max(0, -2 * dx), bottom: 60 + Math.max(0, -2 * dy)}, maxZoom: 17, minZoom: 14, animate: animate()});
+  }, 450);
 }
 
 function installSpatialLayers() {
@@ -785,6 +815,9 @@ function installSpatialLayers() {
     tileUrl: t => (state.tileTemplate ? state.tileTemplate.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y) : ''),
     onResult: result => { $('map-status').dataset.massing = `${result.features || 0}`; },
   });
+  // Every building of the open market's checked site (js/shell/venue-campus.js), in the colour of the place being looked at.
+  state.campus = installSiteCampus(map, {fetchJSON, beforeId: MASSING_BEFORE, colors: () => ({fill: getComputedStyle(document.documentElement).getPropertyValue('--map-active-layer').trim()}),
+    onChange: () => onCampus(), onError: e => console.warn('Venue sites unavailable', e?.message || e)});
   state.areas = installAreaLayers(map, {linesBefore: PLACE_LAYERS.context, onSelect: (lvl, index) => selectAreaByLevel(lvl, index, {fromMap: true})});
   state.placesDirty = true;
   updateSpatialLayers();
@@ -856,6 +889,7 @@ function initMap() {
     state.map.on('zoomend', () => { if (state.map.getZoom() < LABEL_MIN_ZOOM) mapStatus(); });
     state.map.on('style.load', installSpatialLayers);
     state.map.on('dragstart', cancelPendingFit);
+    state.map.on('movestart', e => { if (e.originalEvent) state.moved = true; });
     state.map.on('error', e => console.warn('Map resource', e.error?.message || e));
     // A lost WebGL context (a phone under memory pressure): say so and reload once, lean (js/shell/maplibre-guard.js).
     reloadOnContextLoss(state.map);
@@ -863,8 +897,8 @@ function initMap() {
     fetch(TILEJSON_URL).then(r => r.json()).then(j => { state.tileTemplate = j.tiles?.[0] || ''; if (state.loaded) updateSpatialLayers(); }).catch(e => { partial('basemap'); console.warn('TileJSON', e); });
   } catch (e) {
     state.loaded = false; state.initialCameraDone = false;
-    for (const cleanup of [() => state.pins?.dispose(), () => state.labels?.dispose(), () => state.places?.dispose(), () => state.areas?.dispose(), () => state.massing?.dispose(), () => state.map?.remove()]) { try { cleanup(); } catch (err) { console.warn('Map cleanup', err); } }
-    state.map = null; state.pins = null; state.labels = null; state.places = null; state.areas = null; state.massing = null;
+    for (const cleanup of [() => state.pins?.dispose(), () => state.labels?.dispose(), () => state.places?.dispose(), () => state.areas?.dispose(), () => state.campus?.dispose(), () => state.massing?.dispose(), () => state.map?.remove()]) { try { cleanup(); } catch (err) { console.warn('Map cleanup', err); } }
+    state.map = null; state.pins = null; state.labels = null; state.places = null; state.areas = null; state.massing = null; state.campus = null;
     throw e;
   }
 }

@@ -71,6 +71,8 @@ export default {
     'ตำแหน่งยังไม่ยืนยัน': 'Position not verified',
     'นอกโฟกัส': 'Out of focus',
     'อาคารบริบท': 'Context buildings',
+    'อาคารของตลาดทั้งไซต์': 'All buildings of the market site',
+    'อาคารทุกหลังของไซต์ที่ตรวจแล้วใน CityMETER · Shopping Center รูปทรงจากแผนที่ฐาน ความสูงใช้ดูภาพ ไม่ใช่ค่าที่วัด': 'Every building of the site checked in CityMETER · Shopping Center; shapes from the basemap, heights for the picture, not measured',
     'สีตามชนิด': 'Colours by type',
     'อาคารจาก OpenStreetMap ผ่าน OpenFreeMap แสดงจางเป็นบริบทเมื่อซูมถึงระดับเมือง ความสูงเป็นบริบท ไม่ใช่ผลรังวัด และไม่ใช่อาคารของตลาด': 'Buildings from OpenStreetMap via OpenFreeMap, faded as context from city zoom. Heights are context, not a survey, and no building is shown as a market’s own.',
     'สีเดียวกันทั้งสองธีม': 'the same colours in both themes',

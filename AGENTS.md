@@ -4,6 +4,8 @@ Started 2026-12-24 (release 0.1.0), at the owner's request for a demo web of eve
 
 Release 0.1.1 (2026-12-25): no map label for an area at zero: a label only for an area that holds a listing under the current filters, or for the selected area.
 
+Release 0.1.2 (2026-12-25): citymeter-shell 0.7.8: the dataset picker lists this demo and the six others that joined with it; a market's whole site in 3D.
+
 This repository is the “many points” kind of the CityMETER demo family: the code of CityMETER · Grocery 0.5.2 (montri-th/grocery @ e83e5eb) carried to markets and food courts with the demo hub's recipe (montri-th/CityMETER `docs/new-demo/STARTER.md`): the same layout, camera, panels, map code and family rules. Read the AGENTS.md of Grocery for the history behind each rule. What belongs to this dataset is in `js/dataset.js`, `scripts/build-data.py`, `data/` and the documents; everything else in `js/` is the kind's code and should stay the same in every demo of the kind.
 
 ## Family rules
@@ -46,6 +48,7 @@ This repository is the “many points” kind of the CityMETER demo family: the 
 - Every optional file has an entry in `PARTIAL` (`js/app.js`) and its failure calls `partial(key)`.
 - On the CityMETER Pages site the modules are also served from a versioned path with a one-year cache: never give a module an address relative to the page; keep data fetches relative (`data/…`, `../administrativearea/data/trend/…`). That site sends a Content-Security-Policy: a new outside host must be added there first.
 - Since release 0.1.0 this page carries citymeter-shell 0.7.7.
+- Since release 0.1.2 (citymeter-shell 0.7.8, 2026-12-25, at the owner's request) the dataset picker of every demo lists this one and the six others that joined with it — Land: Condominium, Shophouse for Rent, Shophouse for Sale; Location: Market and Food Court; Living: Arts and Edutainment, Park, Temple — and the shell carries `js/shell/venue-campus.js` (a mall's whole campus in 3D). A market whose id has a checked site in CityMETER · Shopping Center shows every building of that site (`js/shell/venue-campus.js` `installSiteCampus`, `js/app.js` `campusPlaces`); another market shows its point, as before.
 
 ## Release
 

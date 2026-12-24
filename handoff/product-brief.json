@@ -2,7 +2,7 @@
  "schemaVersion": "1.3.0",
  "documentType": "product-brief",
  "productId": "citymeter-market-food-court",
- "productVersion": "0.1.1",
+ "productVersion": "0.1.2",
  "updatedOn": "2026-12-25",
  "language": "th-TH",
  "languages": [
@@ -27,15 +27,20 @@
    "version": "0.1.1",
    "date": "2026-12-25",
    "note": "no map label for an area at zero: a label only for an area that holds a listing under the current filters, or for the selected area"
+  },
+  {
+   "version": "0.1.2",
+   "date": "2026-12-25",
+   "note": "citymeter-shell 0.7.8: the dataset picker lists this demo and the six others that joined with it; a market's whole site in 3D"
   }
  ],
- "releaseTag": "20261225-r2",
+ "releaseTag": "20261225-r3",
  "delivery": {
-  "cacheTag": "?v=20261225-r2"
+  "cacheTag": "?v=20261225-r3"
  },
  "shell": {
   "name": "citymeter-shell",
-  "version": "0.7.7"
+  "version": "0.7.8"
  },
  "builtFrom": {
   "repository": "https://github.com/montri-th/grocery",

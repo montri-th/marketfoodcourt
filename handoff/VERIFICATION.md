@@ -1,4 +1,6 @@
-# Verification record — Market and Food Court 0.1.1 (2026-12-25)
+# Verification record — Market and Food Court 0.1.2 (2026-12-25)
+
+**Release 0.1.2 (2026-12-25, cache tag `20261225-r3`):** citymeter-shell 0.7.8 (25 files; the picker lists 47 demos) and a market's whole site in 3D. `npm test`: 181 pass, 0 fail. The data files are those of release 0.1.1; everything below was recorded for that release unless it says otherwise.
 
 Sections 1 to 7 were checked on a local copy of this tree; what was checked on the live page is in section 8. A local
 result is not evidence about a live page. The page has no entry in the family menu yet.
