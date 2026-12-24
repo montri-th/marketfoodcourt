@@ -1,0 +1,167 @@
+/* CityMETER · Market and Food Court — additions on top of the stylesheet of the demo kind (styles.css and
+   navigation.css keep their contracts). Every colour is an LDS 0.9.7 token from assets/theme.css; analytical colours
+   come from js/scales.js and are applied inline with the same HEX on both themes. */
+
+/* ---------- the five groups of the page: a stable assignment of the LDS categorical series
+   landometer-series-10-v8 (assets/theme.css). The map dots (js/places-layer.js) read the same custom properties, so
+   pins, swatches, bars and dots always agree; the group's label always travels with the colour. ---------- */
+:root {
+  --kind-fresh: var(--series-7-fill);
+  --kind-periodic: var(--series-3-fill);
+  --kind-wholesale: var(--series-8-fill);
+  --kind-general: var(--series-4-fill);
+  --kind-foodcourt: var(--series-1-fill);
+}
+.store-pin[data-kind="fresh"], .kind-fresh { --pin-fill: var(--kind-fresh); }
+.store-pin[data-kind="periodic"], .kind-periodic { --pin-fill: var(--kind-periodic); }
+.store-pin[data-kind="wholesale"], .kind-wholesale { --pin-fill: var(--kind-wholesale); }
+.store-pin[data-kind="general"], .kind-general { --pin-fill: var(--kind-general); }
+.store-pin[data-kind="foodcourt"], .kind-foodcourt { --pin-fill: var(--kind-foodcourt); }
+.mix-fill.kind-fresh { background: var(--kind-fresh); }
+.mix-fill.kind-periodic { background: var(--kind-periodic); }
+.mix-fill.kind-wholesale { background: var(--kind-wholesale); }
+.mix-fill.kind-general { background: var(--kind-general); }
+.mix-fill.kind-foodcourt { background: var(--kind-foodcourt); }
+/* The count tile and the list headings stand for a count of listings, not for one group: the count family's tone. */
+.pic-store { color: var(--scale-count-4); }
+.metric-type .pic-type { color: var(--scale-count-4); }
+
+/* ---------- area labels on the map (provinces, districts) ---------- */
+.area-label { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 3px 4px 3px 8px; font: 700 12px/1.3 var(--font-display); letter-spacing: 0; color: var(--area-label-ink); background: var(--area-label-bg); border: 1px solid var(--area-label-border); border-radius: 6px; max-width: 204px; white-space: nowrap; box-shadow: none; cursor: pointer; }
+.area-label::before { content: ""; width: 8px; height: 8px; flex: 0 0 8px; border: 1.5px solid var(--area-label-ink); border-radius: 2px; opacity: .85; }
+.pictograms-ready .area-label::before { width: 14px; height: 14px; flex-basis: 14px; border: 0; border-radius: 0; font: 300 14px/1 "LDS Material Symbols Rounded Pictogram"; font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24; opacity: 1; }
+.pictograms-ready .area-label.level-province::before { content: "\E7F1"; }
+.pictograms-ready .area-label.level-district::before { content: "\E7EE"; }
+.area-label .label-name { overflow: hidden; text-overflow: ellipsis; }
+.area-label .label-count { font: 400 11px/1.3 var(--font-mono); min-width: 22px; padding: 1px 6px; border-radius: 4px; background: var(--area-label-ink); color: var(--area-label-bg); text-align: center; }
+.area-label.is-zero .label-count { background: transparent; color: var(--area-label-ink); border: 1.5px solid var(--data-zero-outline); }
+.area-label:hover { border-color: var(--map-hover-stroke); }
+.area-label.is-selected { border: 2px solid var(--map-selected-stroke); }
+.area-label:focus-visible { outline: 2px solid var(--interaction-focus-ring); outline-offset: 2px; }
+.area-label.is-quiet { font-weight: 600; font-size: 11px; opacity: .72; box-shadow: none; }
+.area-label.is-quiet .label-count { background: transparent; color: var(--area-label-ink); border: 1px solid var(--area-label-ink); opacity: .8; }
+@media (max-width: 760px) { .area-label { max-width: 160px; font-size: 12px; } }
+
+/* ---------- the two opening figures of an area (listings in the research register · those that pass its count rule),
+   then people and listings per 10,000 people; one line under them says how many wait ---------- */
+.register { display: grid; gap: 0; border-bottom: 1px solid var(--border-hairline); }
+.register-figures { border-top: 0; border-bottom: 0; padding: 4px 0 8px; }
+.register-figures.compact { grid-template-columns: 1fr 1fr; margin-top: 10px; }
+.register-note { margin: 0; padding-bottom: 12px; }
+.detail-head .register { border-bottom: 0; }
+.detail-head .register-note { padding-bottom: 2px; }
+/* The same two figures on the map's finding card (a phone's first screen): two phrases that wrap as wholes. */
+.map-aha-register { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 2px 0 4px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+.map-aha-register span { white-space: nowrap; }
+.map-aha-register b { font-weight: 400; font-size: 13px; color: var(--text-primary); }
+
+/* ---------- the register's own status of the listings in view: one line per status, each a filter ---------- */
+.status-list { list-style: none; padding: 0; display: grid; }
+.status-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--border-hairline); border-radius: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; text-align: left; white-space: normal; cursor: pointer; }
+.status-row:hover { background: var(--surface-alt); }
+.status-row b { font-weight: 400; font-size: 14px; }
+.status-label { display: grid; gap: 1px; line-height: 1.4; }
+.status-label small { font-size: 12px; color: var(--text-metadata); }
+.status-note { margin-top: 6px; }
+/* A listing's count status in a list or the table: the words carry it; a listing that waits also gets a dotted underline. */
+.count-status.is-waiting { text-decoration: underline dotted; text-underline-offset: 3px; }
+.status-pill.count-pill { margin-right: 6px; }
+.status-pill.is-counted { background: var(--surface-card); color: var(--text-primary); border-color: var(--border-default); }
+.store-status { display: flex; flex-wrap: wrap; gap: 6px 0; }
+.store-status .status-pill { white-space: normal; }
+
+/* ---------- the Aha: share of listings against share of people ---------- */
+.aha-compare { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
+.aha-compare strong { color: var(--text-primary); font-weight: 400; font-size: 17px; }
+.aha-bars { display: grid; gap: 6px; margin-top: 12px; }
+.aha-bar { display: grid; grid-template-columns: 48px minmax(0, 1fr) 46px; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+.aha-bar b { font-weight: 400; font-size: 13px; text-align: right; color: var(--text-primary); }
+.aha-bar-track { height: 12px; background: var(--surface-soft); border: 1px solid var(--border-hairline); border-radius: 3px; overflow: hidden; }
+.aha-bar-fill { display: block; height: 100%; }
+.aha-bar-fill.stores { background: var(--scale-count-4); }
+.aha-bar-fill.people { background: var(--text-muted); }
+.aha .link-button { font-weight: 600; }
+
+/* ---------- metric switch (legend and ranking) ---------- */
+.metric-switch { display: inline-flex; gap: 0; margin: 4px 0 8px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); overflow: hidden; }
+.metric-switch button { min-height: 32px; padding: 4px 10px; border: 0; border-radius: 0; background: var(--surface-card); color: var(--text-secondary); font: 600 12px/1.3 var(--font-body); }
+.metric-switch button + button { border-left: 1px solid var(--border-default); }
+.metric-switch button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-card); }
+.metric-switch.compact { margin: 6px 0 0; }
+.metric-switch.compact button { min-height: 28px; padding: 3px 8px; font-size: 11px; }
+@media (pointer: coarse) { .metric-switch button { min-height: 44px; } .metric-switch.compact button { min-height: 40px; } }
+
+/* ---------- legend additions ---------- */
+.legend-step .legend-nodata { background: var(--data-no-data); box-shadow: inset 0 0 0 1px var(--border-default); }
+.map-panel.metric-capita .legend-step .legend-zero { background: var(--scale-capita-1); }
+.legend-pin { background: var(--kind-fresh); }
+.legend-context { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--text-disabled); margin-right: 6px; vertical-align: 1px; }
+#category-key > div { display: grid; grid-template-columns: 1fr; gap: 4px 10px; }
+
+/* ---------- panel mixes and lists ---------- */
+.mix-list .mix-button { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 96px) 64px; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 3px 6px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.mix-list li { display: block; }
+.mix-list .mix-button:hover { background: var(--surface-alt); }
+.mix-list .mix-label { white-space: normal; overflow: visible; line-height: 1.35; align-items: flex-start; }
+.mix-list .mix-label .category-swatch { margin-top: 4px; }
+.mix-value { display: grid; justify-items: end; line-height: 1.15; }
+.rank-row.is-quiet .rank-name { color: var(--text-secondary); }
+.rank-row { grid-template-columns: 22px minmax(0, 1fr) 64px 44px; }
+.rank-note { margin-top: 2px; }
+.btn.more { margin-top: 6px; width: 100%; }
+.unit-compare { margin-top: 10px; padding: 10px 12px; background: var(--surface-alt); border-radius: var(--radius-sm); font-size: 14px; line-height: 1.5; }
+.unit-compare small { display: block; margin-top: 2px; font: 400 12px/1.4 var(--font-mono); color: var(--text-metadata); }
+.unit-compare.is-muted { color: var(--text-secondary); font-size: 13px; }
+.id-text { font-size: 12px; overflow-wrap: anywhere; }
+.matrix-row small, .chart-legend .legend-step, .rank-name small, .mix-value small { font-size: 12px; }
+/* Four figures of a district, two by two: the labels keep one line. */
+.detail-head .metrics.compact { grid-template-columns: 1fr 1fr; }
+.detail-head .metrics.compact span { font-size: 12px; }
+.store .eyebrow .category-swatch { vertical-align: -1px; }
+.place-list { list-style: none; padding: 0; display: grid; }
+.place-row { display: grid; grid-template-columns: 9px minmax(0, 1fr); align-items: start; gap: 10px; width: 100%; min-height: 48px; padding: 8px 8px; border: 0; border-bottom: 1px solid var(--border-hairline); border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; white-space: normal; cursor: pointer; }
+.place-row:hover { background: var(--surface-alt); }
+.place-row .category-swatch { margin-top: 5px; }
+.place-name { display: grid; gap: 1px; font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.place-name small { font-size: 12px; font-weight: 400; color: var(--text-metadata); }
+.place-title { overflow-wrap: anywhere; }
+.place-en { font-size: 13px; overflow-wrap: anywhere; }
+.facts { grid-template-columns: 92px minmax(0, 1fr); }
+.kind-cell { display: inline-flex; align-items: baseline; gap: 6px; }
+.kind-cell .category-swatch { transform: translateY(1px); }
+#result-rows td small { display: block; color: var(--text-metadata); font-size: 12px; }
+#result-rows .row-name { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+
+/* ---------- chart tray: paired bars (places vs people) ---------- */
+.bar-row.paired { grid-template-columns: 20px minmax(90px, 150px) minmax(0, 1fr) 84px; }
+.bar-pair { display: grid; gap: 3px; }
+.bar-pair .bar-track { height: 10px; }
+.bar-track.people { height: 7px; }
+.bar-fill.people { background: var(--text-muted); box-shadow: none; }
+.bar-fill.is-no-data { background: var(--data-no-data) !important; }
+.cue-stores { background: var(--scale-count-4); border: 0; width: 14px; height: 10px; }
+.cue-people { background: var(--text-muted); border: 0; width: 14px; height: 7px; }
+@media (max-width: 760px) { .bar-row.paired { grid-template-columns: 16px minmax(70px, 110px) minmax(0, 1fr) 64px; gap: 6px; } }
+
+/* ---------- place pins: the group's colour (data-kind) and the name label from zoom 14 ---------- */
+.store-pin { --pin-fill: var(--text-muted); }
+/* A position not verified (a point the registry records but has not selected): a hollow ring in the group's colour —
+   a shape cue, the same colour at full strength, in the pin, the dot layer and the key. */
+.store-pin.is-unverified .pin-dot { background: var(--surface-card); border: 2px solid var(--pin-fill); box-shadow: 0 0 0 1px var(--map-marker-halo); }
+.legend-unverified { display: inline-block; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: var(--surface-card); border: 2px solid var(--kind-fresh); }
+.legend-unverified-item[hidden] { display: none; }
+.pin-name-label { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0 6px; font: 600 12px/1.2 var(--font-body); color: var(--text-primary); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
+.pin-name-label[hidden] { display: none; }
+.store-pin.is-selected .pin-name-label, .store-pin:hover .pin-name-label { border-color: var(--interaction-focus-ring); }
+.map-panel .maplibregl-popup-content h3 { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.map-panel .maplibregl-popup-content p { font-size: 12px; color: var(--text-secondary); }
+
+/* Mobile portrait: the legend carries the metric switch; the compact Aha card sits above both rows by the key's live
+   height (--legend-height, styles.css). */
+@media (max-width: 760px) and (orientation: portrait) {
+  .map-legend .legend-block#legend-areas { gap: 4px 8px; }
+  .metric-switch.compact { margin-top: 2px; }
+}
+
+/* The site of a source whose link is not published (its address carries a contact detail): a name, never a link. */
+.source-site { font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }

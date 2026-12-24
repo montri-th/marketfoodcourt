@@ -1,0 +1,431 @@
+{
+ "schemaVersion": "1.3.0",
+ "documentType": "product-brief",
+ "productId": "citymeter-market-food-court",
+ "productVersion": "0.1.0",
+ "updatedOn": "2026-12-25",
+ "language": "th-TH",
+ "languages": [
+  "th",
+  "en"
+ ],
+ "productName": "CityMETER · Market and Food Court",
+ "repository": "https://github.com/montri-th/marketfoodcourt",
+ "liveUrl": "https://montri-th.github.io/marketfoodcourt/",
+ "citymeterPagesUrl": "https://citymeter.pages.dev/marketfoodcourt/",
+ "published": false,
+ "releaseTag": "20261225-r1",
+ "delivery": {
+  "cacheTag": "?v=20261225-r1"
+ },
+ "shell": {
+  "name": "citymeter-shell",
+  "version": "0.7.7"
+ },
+ "builtFrom": {
+  "repository": "https://github.com/montri-th/grocery",
+  "productVersion": "0.5.2",
+  "commit": "e83e5eb91681b3d3cb9d2267a8dbc3ac19f733d5",
+  "recipe": "montri-th/CityMETER docs/new-demo/STARTER.md (archetype many-points)"
+ },
+ "registry": {
+  "datasetId": "research.TH.market_food_court",
+  "datasetGroup": "Location",
+  "productDatasetId": null,
+  "codecDataset": "marketFoodCourt (proposal; production has no dataset of this kind yet)"
+ },
+ "request": "At the owner's request (2026-12-24): a demo web for every dataset of the dataset registry, and the demos show the data as completely as the register holds it.",
+ "productStatement": "PRODUCT_STATEMENT.md",
+ "job": "ทะเบียนวิจัยมีตลาดและศูนย์อาหารที่ไหนบ้าง กระจุกที่ไหนเมื่อเทียบกับคนในพื้นที่ และแต่ละรายการอยู่ในสถานะใด — which markets and food courts the research register lists, where they cluster against the people of each area, and what status each listing has",
+ "showEveryListing": {
+  "rule": "The default view holds every listing of the register, those that pass its count rule and those that wait for a check alike (at the owner's request). Honesty is in the labels: the unit, the two opening figures, the count status of every listing.",
+  "unit": {
+   "th": "รายการในทะเบียนวิจัย",
+   "en": "listing in the research register",
+   "note": "one venue id of the registry: a source observation, never a field-verified place"
+  },
+  "headline": {
+   "listings": 4361,
+   "passCountRule": 4084,
+   "waiting": 277,
+   "waitingByReason": {
+    "no_reference_point": 262,
+    "duplicate_hold": 11,
+    "component": 3,
+    "context": 1
+   }
+  },
+  "areaTotals": {
+   "rule": "area totals, the map’s colours and the first finding use every listing except a row the registry holds as a possible duplicate of another row, as a sub-area of another place or as an aggregate of several places; such a row stays in the lists and the table under that label",
+   "outOfTotals": [
+    "component",
+    "context",
+    "count_review",
+    "duplicate_hold"
+   ],
+   "inTotals": 4346,
+   "leftOut": 15
+  },
+  "withoutProvince": {
+   "count": 25,
+   "label": {
+    "th": "ยังไม่ระบุจังหวัด",
+    "en": "province not stated"
+   },
+   "where": "the national list and total, and the table"
+  },
+  "withoutPoint": {
+   "count": 262,
+   "where": "the list and total of the province the row names; no district"
+  },
+  "points": {
+   "drawn": 4091,
+   "selectedByTheRegister": 4091,
+   "recordedButNotSelected": 0,
+   "byKind": {
+    "registry": 4036,
+    "official_map": 15,
+    "osm_area": 26,
+    "osm_poi": 13,
+    "osm_building": 1
+   },
+   "notDrawn": {
+    "noCoordinates": 262,
+    "outsideRowProvince": 8
+   },
+   "cue": "a point the register records but has not selected is a hollow ring in the group’s colour, labelled “ตำแหน่งยังไม่ยืนยัน / position not verified”; the registry file of this release holds none"
+  },
+  "withheldBySourceRule": {
+   "count": 0,
+   "note": "the registry file has no per-row field that forbids outside use"
+  },
+  "filter": "f.cohort = counted | waiting | <reason>; none = every listing"
+ },
+ "rowScopes": {
+  "filtered": "every row after the filters (search, group, count status): lists, the table, the dots",
+  "totals": "the filtered rows that enter area totals (js/model.js inTotals): colours, rankings, the first finding, the figure per person",
+  "scopeRows": "filtered rows inside the selected area: the two opening figures, the lists and the table",
+  "rows": "the focused part of scopeRows: pins and the map’s status line"
+ },
+ "firstAha": {
+  "rule": "share of the listings in the area total held by its top children (3 with at least nine children, 2 from four, else 1) against those children’s share of the people; recomputed at every level and filter; a statement about the register, never about every market",
+  "headlineTemplate": "{share}% ของรายการในทะเบียนวิจัย[ของ{areaName}]อยู่ใน[ {k} ]{childNoun}นี้",
+  "comparisonTemplate": "ซึ่งมีคน[แค่] {popShare}% ของ{areaNoun}",
+  "defaultSnapshot": {
+   "provinces": [
+    "BKK",
+    "CMI",
+    "CBI"
+   ],
+   "names": [
+    "กรุงเทพมหานคร",
+    "เชียงใหม่",
+    "ชลบุรี"
+   ],
+   "listings": 865,
+   "total": 4346,
+   "sharePct": 20,
+   "populationSharePct": 13
+  },
+  "model": "js/hierarchy.js#buildAha",
+  "renderers": "js/panel.js#renderOverview, js/app.js#renderMapAha"
+ },
+ "metricContract": {
+  "module": "js/scales.js",
+  "method": "rank-41",
+  "steps": 41,
+  "metrics": {
+   "count": {
+    "scaleId": "count",
+    "scaleVersion": "4ff5c1fb4be71ecd13c48685b38371b528bcd4ce369ce964a75354c2eb4d0980",
+    "unit": "รายการ / listings in the area total"
+   },
+   "capita": {
+    "scaleId": "density.capita",
+    "scaleVersion": "0b49c15c6f91e48db79f5c6bd9c729656c95cd6f3162941490c5c125111b4ab1",
+    "unit": "รายการต่อ 1 หมื่นคน / listings per 10,000 people in the civil register"
+   }
+  },
+  "evidenceStates": {
+   "measured": "a sample of the ramp",
+   "measured_zero": "sample 0 with the zero outline",
+   "no_data": "neutral grey, never zero",
+   "out_of_scope": "not drawn"
+  }
+ },
+ "invariants": [
+  {
+   "id": "I-01",
+   "rule": "Every colour scale uses all 41 exact LDS samples by rank, the same HEX on both themes; no opacity on a data colour."
+  },
+  {
+   "id": "I-02",
+   "rule": "The default view holds every listing of the register; each listing reads its count status; the two opening figures of an area are the listings and those that pass the count rule."
+  },
+  {
+   "id": "I-03",
+   "rule": "An area total never counts a row the register holds as a possible duplicate, a sub-area or an aggregate of other rows."
+  },
+  {
+   "id": "I-04",
+   "rule": "No headline, finding or description reads as a count of every market in Thailand; no listing is called open, verified, official or current unless the register says so for that row."
+  },
+  {
+   "id": "I-05",
+   "rule": "A point is the register’s reference point of the place, never an entrance; a point not selected by the register carries the “position not verified” cue; a point more than 2 km outside the province its row names is not drawn."
+  },
+  {
+   "id": "I-06",
+   "rule": "Areas are joined by id or by an exact official province name, never by a near spelling or by distance; a row without a point has no district."
+  },
+  {
+   "id": "I-07",
+   "rule": "Missing is never zero; every view ends with one provenance line: dataset · source · date · boundary."
+  },
+  {
+   "id": "I-08",
+   "rule": "No telephone number, street address, personal name, operator name, researcher note or link into the research workspace is published. A source link whose own text (percent-decoded) carries a telephone number, an e-mail address, a LINE id or a personal account handle is withheld: the row names the site only."
+  },
+  {
+   "id": "I-09",
+   "rule": "The area context is people in the civil register, headed as context of the area, never customers; no projected line."
+  }
+ ],
+ "data": {
+  "source": {
+   "name": "CityMETER retail venue registry — the research register behind CityMETER · Shopping Center",
+   "publishedBy": "CityMETER · Shopping Center, data/venues.json and data/details/",
+   "asOf": "2026-12-14",
+   "registryRows": 11686,
+   "qualifiedRows": 6708
+  },
+  "inputs": {
+   "shoppingcenter": {
+    "repository": "montri-th/shoppingcenter",
+    "commit": "35d9c2c7c77ec5ab941e0b9e36cbe9dcf41cb797",
+    "files": {
+     "data/venues.json": "806ea784cfe90ba335bed1f6bff202776bfa69e167f7c7bd265c4054cd798693",
+     "data/districts.geojson": "51d635ab9f9d570f4e3eb4ab31480e70d0f2224bce2856c41e414c4c480fa911"
+    },
+    "sets": {
+     "data/details": {
+      "sha256": "3baa98821b5d331af1ea49100259d3a9b61d96f84dea48ce30c3070988e82d60",
+      "files": 256
+     },
+     "data/districts": {
+      "sha256": "bbebaf7199f73db7ef68ee622ef8d374f90b4c6719bb708b495c4067e4a17334",
+      "files": 77
+     }
+    }
+   },
+   "administrativearea": {
+    "repository": "montri-th/administrativearea",
+    "commit": "a04c864630cc23c48621c770110107b8f170bf70",
+    "files": {
+     "data/provinces.geojson": "9f5b57efb0219b7bfe8428f4e32db414e4d2977538010b06e223bd05e6a8ce62"
+    },
+    "sets": {
+     "data/trend/population-pack": {
+      "sha256": "372896995a45937e0dd8955bb527a46877645b8030908050bba6eb2416750849",
+      "files": 78
+     }
+    }
+   },
+   "company": {
+    "repository": "montri-th/company",
+    "commit": "3dec8ab1cbcd054ed6237ab7f4b096be25a52089",
+    "files": {
+     "data/index.json": "bc26f95b5568467631188045e98f821096b7712932dc00ebf637e6922d2cf632"
+    },
+    "sets": {}
+   }
+  },
+  "receiptMatches": true,
+  "builtOn": "2026-12-25",
+  "countRule": {
+   "th": "ผ่านกฎนับ = รหัสสถานที่ไม่ซ้ำของตลาดที่ผ่านกฎตลาดของทะเบียน และศูนย์อาหารที่ทะเบียนรับตามกฎศูนย์อาหาร (ผู้ขายอย่างน้อย 10 ราย · ศูนย์อาหารในสถาบันไม่นับ) ที่มีจุดอ้างอิงที่ทะเบียนเลือก ผ่านกฎนับโครงการแม่และพื้นที่ย่อย และอยู่ในกลุ่มที่เปิดอยู่หรือรอยืนยันสถานะ · นับแยกจากศูนย์การค้า",
+   "en": "passes the count rule = a distinct venue id of a market that passes the registry’s market rule, or of a food court the registry accepts under its food-court rule (at least 10 vendors; food courts inside institutions are not counted), that has a reference point the registry selected, passes its parent and sub-area count rule and belongs to its supply group (open, or opening status awaiting confirmation) — counted apart from shopping centres",
+   "fields": "group = market, or ownerRule = food_court · countable · status = supply · located"
+  },
+  "files": {
+   "data/markets.json": "f32f74643145f8bc9e37c07a3ba9efdfeb17015c1b6052e69bc8e405c09957dd",
+   "data/areas.json": "7cd3d2a523c153c212a36c6dbef8dddcd6a228776f1238662828b969488cbce9",
+   "data/geo/provinces.json": "080083ba23b3dc49d0f6bdb7b88776bf1eeb2a015d4f455e8d2bc479d4ac6f13",
+   "data/build-report.json": "9adb11d8f159a484c43cfec9b8dbd37e5b30b0c01277a18e0fba6e0e461d3ce4"
+  },
+  "counts": {
+   "rows": 4361,
+   "counted": 4084,
+   "waiting": 277,
+   "waitingByReason": {
+    "no_reference_point": 262,
+    "duplicate_hold": 11,
+    "component": 3,
+    "context": 1
+   },
+   "inTotals": 4346,
+   "outOfTotals": 15,
+   "withProvince": 4336,
+   "withoutProvince": 25,
+   "withDistrict": 4091,
+   "districtAsWritten": 233,
+   "listedByKind": {
+    "fresh": 2703,
+    "periodic": 924,
+    "wholesale": 199,
+    "general": 534,
+    "foodcourt": 1
+   },
+   "totalsByKind": {
+    "fresh": 2696,
+    "periodic": 922,
+    "wholesale": 199,
+    "general": 528,
+    "foodcourt": 1
+   },
+   "byStatus": {
+    "operating_source_evidence": 119,
+    "official_listing_not_field_verified": 3,
+    "recent_source_evidence_current_operation_separate": 2,
+    "needs_review": 3968,
+    "current_operation_unconfirmed": 269
+   },
+   "byBasis": {
+    "owner": 4214,
+    "supported": 56,
+    "historical": 91
+   },
+   "points": {
+    "drawn": 4091,
+    "selected": 4091,
+    "unselected": 0,
+    "byKind": {
+     "registry": 4036,
+     "official_map": 15,
+     "osm_area": 26,
+     "osm_poi": 13,
+     "osm_building": 1
+    },
+    "notDrawn": {
+     "noCoordinates": 262,
+     "outsideRowProvince": 8
+    },
+    "refusedByStatus": 0
+   },
+   "provincesInTotals": 77,
+   "districtsInTotals": 623,
+   "withSourceLink": 1824,
+   "sourceSiteOnly": 31,
+   "sourceLinksWithheld": {
+    "telephone": 23,
+    "line_id": 4,
+    "account_handle": 4
+   },
+   "withEnglishName": 2976,
+   "countedMarkets": 4083,
+   "countedFoodCourts": 1,
+   "countedByKind": {
+    "fresh": 2664,
+    "periodic": 842,
+    "wholesale": 195,
+    "general": 382,
+    "foodcourt": 1
+   },
+   "countedByBasis": {
+    "owner": 3947,
+    "supported": 47,
+    "historical": 90
+   },
+   "countedByStatus": {
+    "operating_source_evidence": 90,
+    "official_listing_not_field_verified": 3,
+    "recent_source_evidence_current_operation_separate": 2,
+    "needs_review": 3958,
+    "current_operation_unconfirmed": 31
+   },
+   "countedByPoint": {
+    "registry": 4021,
+    "official_map": 15,
+    "osm_area": 26,
+    "osm_poi": 13,
+    "osm_building": 1,
+    "not_drawn": 8
+   },
+   "countedProvinces": 77,
+   "countedDistricts": 623,
+   "countedDrawn": 4076,
+   "countedWithoutDistrict": 8
+  },
+  "catalog": {
+   "readOn": "2026-12-16",
+   "round": "VR-2026-11-24",
+   "counted": 4084,
+   "marketsWithoutPoint": 262,
+   "wholesaleCounted": 195,
+   "foodCourtsCounted": 1,
+   "provinces": 77,
+   "districts": 623,
+   "difference": {
+    "counted": 0,
+    "marketsWithoutPoint": 0,
+    "wholesaleCounted": 0,
+    "foodCourtsCounted": 0,
+    "provinces": 0,
+    "districts": 0
+   }
+  },
+  "people": {
+   "measure": "population",
+   "month": "2026-11",
+   "country": 65627487,
+   "source": "civil register by month, as CityMETER · Administrative Area publishes it (data/trend/population-pack)",
+   "repository": "montri-th/administrativearea",
+   "commit": "a04c864630cc23c48621c770110107b8f170bf70"
+  },
+  "boundary": {
+   "districts": "Royal Thai Survey Department (RTSD) district polygons 2019 · OCHA ROAP / HDX COD-AB · geoBoundaries gbOpen THA ADM2 (CC BY 3.0 IGO), with CityMETER district codes, as CityMETER · Shopping Center publishes them",
+   "provinces": "the province outlines of the CityMETER demo family, as CityMETER · Administrative Area publishes them",
+   "districtNames": "Thai names by district code from the CityMETER area register, as CityMETER · Company publishes it; English names from the district polygons",
+   "membership": "the registry’s own: point-in-polygon of the selected reference point on the full-resolution district polygons; a row without a point has a province (its own province column) and no district"
+  }
+ },
+ "areaContext": {
+  "measure": "population",
+  "kind": "pack",
+  "path": "../administrativearea/data/trend/population-pack/<CODE>.json",
+  "th": "คนในทะเบียนราษฎรรายเดือน",
+  "en": "People in the civil register by month",
+  "levels": [
+   "country",
+   "province",
+   "district"
+  ],
+  "rule": "context for the area, never a number of customers; no forecast; one definition per line; no series of its own (only a few rows carry a year of opening)"
+ },
+ "notPublished": [
+  "telephone numbers",
+  "street addresses and postcodes",
+  "personal names",
+  "operator names",
+  "researcher notes",
+  "opening-hours text",
+  "size estimates and reported shop counts",
+  "links into the research workspace",
+  "record ids of the production service",
+  "a source link whose own text carries a telephone number, an e-mail address, a LINE id or a personal account handle (the row names the site, without the link)"
+ ],
+ "limitations": [
+  "Not a census of markets or food courts in Thailand: a row is a listing the research register has collected, a source observation and never a field-verified place.",
+  "Passing the count rule does not say a market is open today: opening status comes from the registry’s sources and is not field verified; a periodic market may not open every day.",
+  "A reference point is a point of the place the registry selected, not field verified and never an entrance; area membership is the point’s.",
+  "A listing without a reference point is placed in the province its own row names and in no district.",
+  "The registry has only begun collecting food courts: the count of food courts is a lower bound.",
+  "A count of listings is not a count of stalls, visitors, sales or demand; people in the civil register are context for an area, never customers."
+ ],
+ "delivery_notes": {
+  "start": "npm start",
+  "test": "npm test",
+  "verifyLive": "npm run verify:live (after publication)",
+  "localUrl": "http://127.0.0.1:4173/"
+ }
+}

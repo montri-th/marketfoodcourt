@@ -1,0 +1,21 @@
+# CityMETER · Market and Food Court
+
+> Market and food court listings of the CityMETER research register (the retail venue registry behind CityMETER · Shopping Center), each with its status in the register: 4,361 listings, of which 4,084 pass the register's count rule and 277 wait for a check. Register as of 2026-12-14; people in the civil register of November 2026; 77 provinces and 928 districts of Thailand. A research demo, not production, and not a census of markets.
+
+What one figure means:
+- listing (รายการในทะเบียนวิจัย) = one venue id of the register that it reads as a market or accepts as a food court: a source observation, never a field-verified place. The page shows every listing, including those the register has not finished checking, at the owner's request.
+- passes the count rule (ผ่านกฎนับ) = countable under the register's parent and sub-area rule, in its supply group (open, or opening status awaiting confirmation) and with a reference point the register selected. 4,083 markets and 1 food court. It does not say a market is open today: 3,958 of the 4,084 still read “opening status to be reviewed”.
+- waits for a check (รอตรวจ) = 262 without a reference point (25 of them state no province), 11 possible duplicates, 3 sub-areas of another place, 1 aggregate of several places.
+- area total = every listing except the 15 the register holds as a possible duplicate, a sub-area or an aggregate (4,346 for the country). A listing without a point counts in the province its row names and in no district.
+- point = the register's reference point of the place (4,091 drawn), not field verified and never an entrance. No position the register has not selected is in this release; one would be drawn as a hollow ring labelled “position not verified”.
+- per 10,000 people = listings in the area total over the people in the civil register of the area.
+- colour = the LDS 0.9.7 count and density.capita scales, all 41 samples by rank among the areas compared; 0 is a measured zero, never missing.
+- area context = people in the civil register by month for the country, a province or a district, read from CityMETER · Administrative Area: context for the area, never a number of customers.
+- food courts: the register has only begun collecting them; 1 is a lower bound.
+
+Do not infer the number of markets in Thailand, stalls, visitors, sales, income or demand from these listings. Figures are fixtures of the register date; recompute from data/markets.json.
+
+- Page (once published): https://montri-th.github.io/marketfoodcourt/
+- Method: DATA_METHOD.md
+- Product statement: PRODUCT_STATEMENT.md
+- Data: data/markets.json (meta, vocabularies, rows), data/areas.json (provinces, districts, people), data/geo/ (outlines), data/build-report.json (receipts of every input)
