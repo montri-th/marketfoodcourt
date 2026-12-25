@@ -1,4 +1,6 @@
-# Verification record — Market and Food Court 0.1.3 (2026-12-25)
+# Verification record — Market and Food Court 0.1.4 (2026-12-25)
+
+**Release 0.1.4 (2026-12-25, cache tag `20261225-r5`):** citymeter-shell 0.8.1: the dataset picker also lists Resident, in Living. No page module, data file or asset changes; this demo's own tests pass. The record of release 0.1.3 follows.
 
 **Release 0.1.3 (2026-12-25, cache tag `20261225-r4`):** citymeter-shell 0.8.0 (23 files in `js/shell/`, `subareas.css` and the shared test; the page does not use the new parts yet). `npm test`: 201 pass, 0 fail. The data files and the page are those of release 0.1.2; everything below was recorded for that release unless it says otherwise.
 
