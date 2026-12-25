@@ -108,8 +108,8 @@ export function registerFigures(reg, summary, {compact = false} = {}) {
   return `<section class="register" aria-label="ตัวเลขของ${esc(summary.areaName)}"><div class="metrics register-figures${compact ? ' compact' : ''}">
     ${metricTile(reg.listed, 'รายการในทะเบียนวิจัย', 'store')}
     ${metricTile(reg.counted, 'ผ่านกฎนับของทะเบียน', 'type')}
-    ${metricTile(summary.pop, 'ประชากร', 'population', pop(summary.pop))}
-    ${metricTile(summary.perCapita, 'ต่อ 1 หมื่นคน', 'capita', formatMetric(summary.perCapita, 'capita'))}
+    ${summary.people === false ? '' : `${metricTile(summary.pop, 'ประชากร', 'population', pop(summary.pop))}
+    ${metricTile(summary.perCapita, 'ต่อ 1 หมื่นคน', 'capita', formatMetric(summary.perCapita, 'capita'))}`}
   </div>
   <p class="hint register-note">${waiting} · รายการคือข้อมูลจากแหล่งที่ทะเบียนเก็บไว้ ยังไม่ได้ตรวจหน้างาน</p></section>`;
 }
@@ -225,34 +225,35 @@ export function renderOverview(ctx) {
 export function renderDistrict(p, ctx = {}) {
   if (!p) return '';
   const ins = p.insight;
-  const noun = districtNoun(p.province);
+  // `p.sub` (js/sublevel.js#subView): the same reading for a subdistrict, whose people the page does not know.
+  const sub = p.sub || null, noun = sub ? sub.word : districtNoun(p.province);
   let compare = '';
   if (ins?.ratio != null && Number.isFinite(ins.ratio)) {
     const r = ins.ratio;
     const word = r >= 1.15 ? `มากกว่าค่าเฉลี่ยของ${esc(p.province.name)} ${DEC1.format(r)} เท่า` : r <= 0.87 ? `น้อยกว่าค่าเฉลี่ยของ${esc(p.province.name)} (${DEC1.format(r)} เท่า)` : `ใกล้ค่าเฉลี่ยของ${esc(p.province.name)}`;
     compare = `<p class="unit-compare">จำนวนรายการต่อคน${word}<small>${formatMetric(p.perCapita, 'capita')} เทียบ ${formatMetric(ins.provincePerCapita, 'capita')} ต่อ 1 หมื่นคน</small></p>`;
-  } else if (!p.pop) compare = '<p class="unit-compare is-muted">ไม่มีข้อมูลประชากรของพื้นที่นี้ จึงไม่คิดจำนวนต่อคน</p>';
+  } else if (!p.pop && !sub) compare = '<p class="unit-compare is-muted">ไม่มีข้อมูลประชากรของพื้นที่นี้ จึงไม่คิดจำนวนต่อคน</p>';
   const shown = p.places.slice(0, 12);
   const places = p.places.length ? `<section class="panel-section"><div class="section-heading">${heading('store', `${ctx.subject || 'รายการในทะเบียนวิจัย'}ในพื้นที่นี้`)}<span class="hint">${num(p.places.length)} รายการ</span></div>
     <ul class="place-list">${shown.map(r => placeRow(r, ctx)).join('')}</ul>
     ${p.places.length > shown.length ? `<button type="button" class="btn quiet more" data-action="open-table">ดูทั้ง ${num(p.places.length)} รายการในตาราง</button>` : ''}</section>`
     : '<section class="panel-section"><p class="hint">ไม่พบรายการตามตัวกรองนี้ในพื้นที่นี้</p></section>';
-  const summary = {areaName: `${noun}${p.name}`, pop: p.pop, perCapita: p.perCapita};
+  const summary = {areaName: `${noun}${p.name}`, pop: p.pop, perCapita: p.perCapita, people: !sub};
   return `<section class="detail-head">
       <button type="button" class="btn quiet back" data-action="back">กลับ</button>
-      <p class="eyebrow">${esc(noun)}${ins?.rank ? ` · อันดับ ${num(ins.rank)} จาก ${num(ins.siblings)} ใน${esc(p.province.name)}` : ''}</p>
-      <h2>${esc(noun)}${esc(p.name)}</h2><p class="subtle">${areaButton(p.province)}</p>
+      <p class="eyebrow">${sub ? `<span>${esc(noun)}</span>${sub.rank ? ` · <span>${esc(sub.rank)}</span>` : ''}` : `${esc(noun)}${ins?.rank ? ` · อันดับ ${num(ins.rank)} จาก ${num(ins.siblings)} ใน${esc(p.province.name)}` : ''}`}</p>
+      <h2>${esc(noun)}${esc(p.name)}</h2><p class="subtle">${sub ? `${areaButton(p.over, sub.over)} · ` : ''}${areaButton(p.province)}</p>
       ${p.register.listed ? registerFigures(p.register, summary, {compact: true}) : ''}
-      ${compare}
+      ${sub?.note || ''}${compare}
       <div class="detail-actions"><button type="button" class="btn" data-action="open-table">ดูรายการ</button><button type="button" class="btn quiet" data-action="open-charts">เปรียบเทียบใน${esc(p.province.name)}</button></div>
-    </section>
+    </section>${ctx.subareas || ''}
     ${places}
     ${statusSection({register: p.register})}
     ${p.kindMix.length ? `<section class="panel-section"><div class="section-heading">${heading('type', 'ชนิด')}<span class="hint">รายการ · สัดส่วน</span></div>${kindBars(p.kindMix)}</section>` : ''}
     ${trendSection(ctx)}
     <section class="panel-section boundary"><div class="section-heading"><h3>ขอบเขตพื้นที่</h3><span class="hint">${p.areaKm2 ? `${DEC1.format(p.areaKm2)} ตร.กม.` : ''}</span></div>
-      <p class="subtle">รหัส${esc(noun)} ${esc(p.district.code)} · ขอบเขตอำเภอของกรมแผนที่ทหาร ปี 2562 ตามที่ CityMETER ใช้</p>
-      <p class="links">${link(p.production, 'ดูพื้นที่นี้ใน CityMETER')}</p>
+      <p class="subtle">${sub ? esc(sub.boundary) : `รหัส${esc(noun)} ${esc(p.district.code)} · ขอบเขตอำเภอของกรมแผนที่ทหาร ปี 2562 ตามที่ CityMETER ใช้`}</p>
+      <p class="links">${link(sub ? sub.href : p.production, 'ดูพื้นที่นี้ใน CityMETER')}</p>
     </section>
     ${footLine(ctx)}`;
 }

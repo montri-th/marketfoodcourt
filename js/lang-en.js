@@ -144,7 +144,7 @@ export default {
 
     // panel
     'กลับไปแผนที่': 'Back to the map',
-    'เส้นทางพื้นที่: ประเทศไทย › จังหวัด › อำเภอ/เขต': 'Area path: Thailand › province › district',
+    'เส้นทางพื้นที่: ประเทศไทย › จังหวัด › อำเภอ/เขต › ตำบล/แขวง': 'Area path: Thailand › province › district › subdistrict',
     'ค้นหาชื่อ ชนิด หรือพื้นที่': 'Search a name, a type or an area',
     'ตัวกรองและพื้นที่': 'Filters and area',
     'ทุกชนิด': 'All types',
@@ -287,7 +287,7 @@ export default {
     'สีแผนที่ อันดับ และข้อค้นพบแรกใช้ทุกรายการ ยกเว้นรายการที่ทะเบียนพักไว้ว่าอาจซ้ำกับรายการอื่น เป็นพื้นที่ย่อยของสถานที่อื่น หรือเป็นกลุ่มของหลายสถานที่ ซึ่งยังอยู่ในรายการและตารางพร้อมป้าย · รายการที่ยังไม่มีจุดอ้างอิงอยู่ในยอดของจังหวัดที่แถวระบุ แต่ยังไม่อยู่ในอำเภอใด · รายการที่ยังไม่ระบุจังหวัดอยู่ในยอดของประเทศเท่านั้น': 'The map’s colours, the rankings and the first finding use every listing, except those the register holds as a possible duplicate of another listing, as a sub-area of another place or as an aggregate of several places; these stay in the lists and the table under that label · a listing without a reference point counts in the province its row names and in no district · a listing with no province stated counts for the country only.',
     'บอกว่ารายการส่วนมากที่สุดอยู่ในจังหวัดใด และจังหวัดเหล่านั้นมีคนเป็นสัดส่วนเท่าใดของประเทศ แผนที่โฟกัสพื้นที่เหล่านั้นให้แล้ว · “ดูทุกจังหวัด” เปิดทุกพื้นที่เท่ากัน · เป็นข้อความเกี่ยวกับรายการในทะเบียนวิจัย ไม่ใช่ตลาดทุกแห่ง': 'It says which provinces hold the largest share of the listings, and what share of the country’s people those provinces hold. The map already focuses on them · “See all provinces” opens every area alike · it is a statement about the listings in the research register, not about every market.',
     'เส้นทาง': 'Path',
-    'ประเทศไทย › จังหวัด › อำเภอ/เขต กดระดับใดก็ได้เพื่อย้อนกลับ กดพื้นที่บนแผนที่เพื่อเจาะลง': 'Thailand › province › district. Select any level to go back; select an area on the map to go down.',
+    'ประเทศไทย › จังหวัด › อำเภอ/เขต › ตำบล/แขวง กดระดับใดก็ได้เพื่อย้อนกลับ กดพื้นที่บนแผนที่เพื่อเจาะลง': 'Thailand › province › district › subdistrict. Select any level to go back; select an area on the map to go down.',
     'สีพื้นที่': 'Area colours',
     '“จำนวนรายการ” ใช้โทนฟ้าถึงน้ำเงิน “ต่อ 1 หมื่นคน” ใช้โทนส้มอมชมพู สีเข้มคือมาก ช่วงตัวเลขอยู่ในคำอธิบายมุมล่าง · พื้นที่นอกโฟกัสเหลือเส้นขอบ · พื้นที่ที่ไม่มีข้อมูลประชากรเป็นสีเทา ไม่ใช่ศูนย์': '“Listings” uses the cyan-to-navy tones and “Per 10,000 people” the salmon-to-rose tones; darker means more, and the key in the lower corner gives the values · areas out of focus keep their outline · an area with no population figure is grey, not zero.',
     'จุดและหมุด': 'Dots and pins',
@@ -407,6 +407,7 @@ export default {
     [/^(จังหวัด|อำเภอ|เขต|พื้นที่)ที่ไม่มีข้อมูลประชากร จึงไม่คิดจำนวนต่อคน$/, m => `${capital(CHILD[m[1]][1])} with no population figure, so no figure per person`],
     [/^ไล่สี (\d+) ขั้นของ LDS ตามลำดับค่าของ(จังหวัด|อำเภอ|เขต|พื้นที่)ที่เทียบกัน \((\d+) ขั้นมี(?:จังหวัด|อำเภอ|เขต|พื้นที่)\)$/, m => `${m[1]} LDS colour steps in order of the values of the ${CHILD[m[2]][1]} compared (${m[3]} steps in use)`],
     [/^ไล่สี (\d+) ขั้นของ LDS ตามลำดับค่า: (.+?)( รายการต่อ 1 หมื่นคน| รายการ)?$/, m => `${m[1]} LDS colour steps in order of value: ${rampWords(m[2])}${m[3] ? (m[3].includes('ต่อ') ? ' listings per 10,000 people' : ' listings') : ''}`],
+    [/^([\d,]+) (?:แขวง|ตำบล)$/, m => `${m[1]} ${one(m[1]) ? 'subdistrict' : 'subdistricts'}`],
     [/^ขั้นสี (\d+)\/(\d+)$/, m => `colour step ${m[1]}/${m[2]}`],
     [/^ระดับสี \(จำนวนรายการในช่อง ไล่ (\d+) ขั้นตามลำดับค่า\):$/, m => `Colour levels (listings in a cell, ${m[1]} steps in order of value):`],
 

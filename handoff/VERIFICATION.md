@@ -1,4 +1,6 @@
-# Verification record — Market and Food Court 0.1.7 (2026-12-25)
+# Verification record — Market and Food Court 0.1.8 (2026-12-25)
+
+**Release 0.1.8 (2026-12-26, cache tag `20261225-r9`):** citymeter-shell 0.10.0: a district opens into its subdistricts, with the markets and food courts of each, while the rate per 10,000 people stays at the district; Read an area by the people who come, not only by those who live there: visitors, rooms by price, the places around, and the hours of the week likely to be busy, with the opportunities, obstacles and risks; the national map keeps the colour of every province; a flat first map uses the room beside the key, so the area is drawn larger; when a source is waiting for its next round the page says so under its sources, with the date its data reaches; when the main source of an answer is two rounds late, the page keeps the figures and stops giving the answer and the ranking; the last Thai words of the English page are in English. The whole test suite passes on this release. The data files are those of release 0.1.7; everything below was recorded for that release unless it says otherwise.
 
 **Release 0.1.7 (2026-12-25, cache tag `20261225-r8`):** no link to GitHub on the page or in the documents it opens. No data file changes; this demo's own tests pass. The record of release 0.1.6 follows.
 

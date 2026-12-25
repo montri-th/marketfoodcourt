@@ -81,6 +81,7 @@ export function buildModel(markets, areas) {
       checked: r[F.checked] || '', dLabel: r[F.dLabel] || '', sourceSite: r[F.sourceSite] || '',
     };
     row.unverified = row.point === UNVERIFIED_POINT;
+    row.area = row.d >= 0 ? districts[row.d].code : '';                     // the official code of its district (js/sublevel.js)
     row.text = lower([row.name, row.nameEn, row.id, kind.th, row.typeLabel, row.d >= 0 ? districts[row.d].name : row.dLabel, row.d >= 0 ? districts[row.d].nameEn : '',
       row.p >= 0 ? provinces[row.p].name : '', row.p >= 0 ? provinces[row.p].nameEn : ''].join(' '));
     return row;
