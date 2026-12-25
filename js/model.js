@@ -146,6 +146,6 @@ export const reasonLabel = r => WAIT_REASON[r?.reason] || '';
 export const countLabel = r => (r?.counted ? COUNT_STATUS.counted : `${COUNT_STATUS.waiting}: ${reasonLabel(r) || r?.reason || ''}`);
 
 export const safeURL = value => {
-  try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; }
+  try { const u = new URL(value); return u.protocol === 'https:' && !/(^|\.)github(usercontent)?\.com$/.test(u.hostname) ? u.href : ''; }
   catch { return ''; }
 };
