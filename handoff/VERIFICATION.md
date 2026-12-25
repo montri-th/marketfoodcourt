@@ -1,4 +1,6 @@
-# Verification record — Market and Food Court 0.1.2 (2026-12-25)
+# Verification record — Market and Food Court 0.1.3 (2026-12-25)
+
+**Release 0.1.3 (2026-12-25, cache tag `20261225-r4`):** citymeter-shell 0.8.0 (23 files in `js/shell/`, `subareas.css` and the shared test; the page does not use the new parts yet). `npm test`: 201 pass, 0 fail. The data files and the page are those of release 0.1.2; everything below was recorded for that release unless it says otherwise.
 
 **Release 0.1.2 (2026-12-25, cache tag `20261225-r3`):** citymeter-shell 0.7.8 (25 files; the picker lists 47 demos) and a market's whole site in 3D. `npm test`: 181 pass, 0 fail. The data files are those of release 0.1.1; everything below was recorded for that release unless it says otherwise.
 

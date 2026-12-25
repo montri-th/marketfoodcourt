@@ -59,7 +59,7 @@ python3 -I scripts/build-data.py --shoppingcenter <clone ของ montri-th/sho
 |---|---|
 | `js/dataset.js` · `scripts/build-data.py` | สิ่งที่เป็นของชุดข้อมูลนี้: ชื่อ กลุ่มชนิด คำของสถานะ กฎนับ และชุดบริบท |
 | `js/` (ที่เหลือ) | โค้ดของเดโมแบบ “จุดจำนวนมาก” เหมือนกันทุกเดโมแบบนี้ |
-| `js/shell/` | ชุดกลาง citymeter-shell 0.7.8 ไบต์เดียวกันทุกเดโม ห้ามแก้ใน repo เดียว |
+| `js/shell/` | ชุดกลาง citymeter-shell 0.8.0 ไบต์เดียวกันทุกเดโม ห้ามแก้ใน repo เดียว |
 | `data/` | สร้างด้วย `scripts/build-data.py` เท่านั้น · `data/build-report.json` มีใบรับของไฟล์ต้นทางทุกไฟล์ |
 | `DATA_METHOD.md` · `PRODUCT_STATEMENT.md` · `AGENTS.md` | วิธีจัดทำข้อมูล · ใครใช้และได้อะไร · กติกาสำหรับผู้แก้ repo |
 | `handoff/` | สรุปเครื่องอ่านและบันทึกการตรวจ |
