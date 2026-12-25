@@ -25,8 +25,10 @@
  * count / density.capita families; every drawn reference point a WebGL dot (places-layer.js), HTML pins with names
  * from zoom 14 (pins.js); two-tier city massing in 3D as context (massing.js); camera presets (camera.js). A point is
  * the registry's reference point of the place, not field verified and never an entrance; a point the registry records
- * but has not selected carries the “position not verified” cue; a building on the map is context, except for a market
- * with a checked site in CityMETER · Shopping Center: every building of that site is drawn in the colour of the open place.
+ * but has not selected carries the “position not verified” cue. An opened listing is seen from above with its building in the
+ * colour of the open place (js/shell/venue-campus.js installPlaceBuildings: every building of the checked site its id has in
+ * CityMETER · Shopping Center, else the building its point stands in, else the nearest within 25 m, else none, said on the
+ * card); every other building is context. The scene's numbers are those of its family (js/look.js).
  *
  * URL state (own names, inside): search, kind, cohort, province, district, areas, metric, view, place, view3d, t —
  * written in the shared grammar d · at · e · m · f.* · focus · view · v3d · t by citymeter-shell (js/shell/url.js), one
@@ -44,16 +46,18 @@ import {installPlacePins, LABEL_MIN_ZOOM, MAX_PINS} from './pins.js';
 import {installPlacesLayer, PLACE_LAYERS} from './places-layer.js';
 import {installAreaLayers, installAreaLabels, FILL_MAX_ZOOM, LABEL_MAX_ZOOM} from './area-layers.js';
 import {kindMix, buildDistrictProfile, buildPlaceDetail, productionURL, byName} from './profile-model.js';
-import {renderOverview, renderDistrict, renderPlace, renderFilterChips, link, esc, num, thaiDate} from './panel.js';
+import {renderOverview, renderDistrict, renderPlace, buildingLine, renderFilterChips, link, esc, num, thaiDate} from './panel.js';
 import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE} from './map-style.js';
 import {installMassing, outerRings} from './massing.js';
-import {installSiteCampus} from './shell/venue-campus.js';
-import {presetFor, applyPreset, fitPitched, framePoint} from './camera.js';
+import {installPlaceBuildings, CAMPUS_MIN_ZOOM, PIN_TOLERANCE_M} from './shell/venue-campus.js';
+import {presetFor, applyPreset, fitPitched} from './camera.js';
+import {fitBuilding, screenBounds} from './shell/camera.js';
+import {LOOK} from './look.js';
 import {buildBreadcrumb, renderBreadcrumb, breadcrumbText} from './breadcrumb.js';
 import {createCodec, createNavigator, parseTime} from './shell/url.js';
 import {LANG} from './shell/i18n.js';
 import {contextDoc, contextFile, trendAt, trendBlocks, trendSource, validTrend} from './trend-view.js';
-import {mapBudget, budgetPixelRatio, reloadOnContextLoss} from './shell/maplibre-guard.js';
+import {guardRetainedTiles, mapBudget, budgetPixelRatio, reloadOnContextLoss} from './shell/maplibre-guard.js';
 import {pageTitle} from './shell/title.js';
 import {fetchJSON, ensureProvinceGeo, provinceGeoNow} from './geo-store.js';
 import {DATASET, UNVERIFIED_LABEL} from './dataset.js';
@@ -78,6 +82,8 @@ const state = {
   view: 'ranking', page: 0, view3d: true, showAreas: true,
   map: null, loaded: false, mapTheme: '', tileTemplate: '', initialCameraDone: false, lastPreset: '', pendingFit: false,
   pins: null, places: null, areas: null, labels: null, massing: null, popup: null, placesDirty: true,
+  // The open listing's buildings (the shared finder and its layer) and its frame: {key, times, moved}.
+  buildings: null, placeFit: null,
   // People in the area over time: Administrative Area's population file of the province, loaded the first time a
   // view shows it; the range chip the reader chose; `t`, the period the address names (Christian era).
   trend: {docs: new Map(), loading: new Set(), failed: new Set()}, trendChip: '', t: '',
@@ -176,7 +182,7 @@ function applyTheme() {
     state.loaded = false;
     state.places?.dispose(); state.places = null;
     state.areas?.dispose(); state.areas = null;
-    state.campus?.dispose(); state.campus = null;
+    state.buildings?.dispose(); state.buildings = null;
     state.massing?.dispose(); state.massing = null;
     state.mapTheme = next;
     state.map.setStyle(buildMapStyle(next), {diff: false});
@@ -382,7 +388,7 @@ function renderPanel() {
   } else if (mode === 'place') {
     const r = rowByKey(state.panel.id);
     const d = buildPlaceDetail(m, r, state.filtered);
-    if (d) html = renderPlace(d, {...base, trend: null, production: r.p >= 0 ? productionURL(m, {province: r.p, district: r.d}) : ''});
+    if (d) html = renderPlace(d, {...base, building: hasPoint(r) ? buildingText(r) : '', trend: null, production: r.p >= 0 ? productionURL(m, {province: r.p, district: r.d}) : ''});
   }
   if (!html) {
     const nouns = levelNouns(m, state.sel);
@@ -469,7 +475,8 @@ function selectPlace(key, {fly = true, showPopup = false, fromPin = false} = {})
   state.focusKeys = [];
   update();
   if (state.loaded) {
-    if (fly || cameraPreset() !== state.lastPreset) fitCurrent();
+    // An opened listing is framed from above, wherever it was opened from (a pin, a list, a link).
+    if (hasPoint(r) || fly || cameraPreset() !== state.lastPreset) fitCurrent();
     state.lastPreset = cameraPreset();
     state.popup?.remove(); state.popup = null;
     if (showPopup && hasPoint(r) && !mobilePortrait()) {
@@ -681,16 +688,11 @@ function fitBBox(bbox, {instant = false, points = null} = {}) {
 function fitCurrent({instant = false} = {}) {
   if (!state.loaded) return;
   if (state.panel.mode === 'place') {
-    const r = rowByKey(state.panel.id);
-    // The reference point of the open place; a place without a drawn point shows its area.
-    if (r && hasPoint(r)) {
-      const moving = animate() && !instant, offset = sheetOffset();
-      framePoint(state.map, [r.lon, r.lat], {preset: cameraPreset(), zoom: 16, offset, animate: moving});
-      // A jump takes no offset: lift the point above the open sheet afterwards (a phone opened on a place's link).
-      if (!moving && (offset[0] || offset[1])) state.map.panBy([-offset[0], -offset[1]], {animate: false});
-      return;
-    }
+    // The open place from above; a place without a drawn point shows its area.
+    const r = openPlace();
+    if (r) { fitOpenPlace(r, {instant}); return; }
   }
+  state.placeFit = null;
   fitBBox(currentBBox(), {instant, points: currentOutline()});
 }
 
@@ -744,14 +746,16 @@ function updatePins() {
   state.pins.select(selected?.key || '');
 }
 
+/** A square (a closed ring) reaching `metres` each way round a point. */
+function squareRound(lon, lat, metres) {
+  const dy = metres / 110574, dx = metres / (111320 * Math.cos((lat * Math.PI) / 180));
+  return [[lon - dx, lat - dy], [lon + dx, lat - dy], [lon + dx, lat + dy], [lon - dx, lat + dy], [lon - dx, lat - dy]];
+}
+
 /** The rounded city model is drawn for one compact part only: around the open place, or the open district when it is small. */
 function massingInput() {
-  const m = M();
-  const r = state.panel.mode === 'place' ? rowByKey(state.panel.id) : null;
-  if (r && hasPoint(r)) {
-    const d = 0.0025;
-    return {regions: [[[r.lon - d, r.lat - d], [r.lon + d, r.lat - d], [r.lon + d, r.lat + d], [r.lon - d, r.lat + d], [r.lon - d, r.lat - d]]], anchors: [[r.lon, r.lat]]};
-  }
+  const m = M(), r = openPlace();
+  if (r) return {regions: [LOOK.around([[r.lon, r.lat], ...(state.buildings?.rings() || []).flat()])], anchors: [[r.lon, r.lat]]};
   if (state.sel.district >= 0) {
     const district = m.districts[state.sel.district], b = district.bbox;
     const g = provinceGeoNow(m.provinces[district.p].code);
@@ -766,58 +770,115 @@ function updateSpatialLayers() {
   if (!state.loaded) return;
   if (state.placesDirty) { state.places?.update(state.filtered); state.placesDirty = false; }
   state.places?.setFocus(state.focus);
-  state.places?.select(state.panel.mode === 'place' ? state.panel.id : '');
   state.areas?.update(areaLayerModel());
   const childLevel = state.compare.childLevel;
   state.labels?.update(state.showAreas ? labelModel() : [], {minZoom: 0, maxZoom: LABEL_MAX_ZOOM[childLevel] ?? 16, detailZoom: FILL_MAX_ZOOM[childLevel] ?? 14.5});
   updatePins();
-  state.campus?.update({places: campusPlaces()});
-  const site = state.campus?.rings() || [], {regions, anchors} = massingInput();
-  $('legend-site').hidden = !site.length;
-  state.massing?.update({regions: site.length ? [...regions, boxRound(site)] : regions, hosts: site, anchors, enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat})?.catch(e => console.warn('Massing', e));
+  state.buildings?.update({places: placesForBuildings()});
+  syncOpenPlace();
+  updateMassing();
 }
 
-/** The open market, by its id: a market with a checked site in CityMETER · Shopping Center shows every building of the site. */
-function campusPlaces() {
-  const r = state.panel.mode === 'place' ? rowByKey(state.panel.id) : null, key = r?.key || '';
-  if (campusPlaces.key !== key) { campusPlaces.key = key; campusPlaces.n = 0; state.moved = false; }
-  return r && hasPoint(r) ? [{id: r.key, siteId: r.key, label: '', lon: r.lon, lat: r.lat, province: M().provinces[r.p]?.code || '', rowIds: [r.key]}] : [];
+/* ---------- the open listing on the map: its building, its frame, its neighbours (js/look.js) ---------- */
+
+/** The open listing, when it has a point on the map. */
+const openPlace = () => { const r = state.panel.mode === 'place' ? rowByKey(state.panel.id) : null; return r && hasPoint(r) ? r : null; };
+/**
+ * The open listing as the shared finder reads it (js/shell/venue-campus.js installPlaceBuildings): every building of the
+ * checked site its own id has (a market of several buildings), else the building its point stands in, else the nearest one
+ * within the shared reach, else none. Never by a name, and a food court in a mall is not the whole mall.
+ */
+function placesForBuildings() {
+  const r = openPlace();
+  return r ? [{id: r.key, siteId: r.key, lon: r.lon, lat: r.lat, province: M().provinces[r.p]?.abbr || '', rowIds: [r.key], label: placeName(r)}] : [];
 }
-/** One box (a closed ring) round a set of rings. */
-function boxRound(rings) {
-  const xs = rings.flat().map(p => p[0]), ys = rings.flat().map(p => p[1]), d = 0.0008;
-  const w = Math.min(...xs) - d, e = Math.max(...xs) + d, s = Math.min(...ys) - d, n = Math.max(...ys) + d;
-  return [[w, s], [e, s], [e, n], [w, n], [w, s]];
+/** Which building is the open listing's and how it was found, in the page's language (js/panel.js buildingLine). */
+const buildingText = r => buildingLine(state.buildings?.stateOf(r.key), {lang: LANG, foodcourt: r.kind === 'foodcourt', unverified: r.unverified,
+  far: Boolean(state.map) && state.map.getZoom() < CAMPUS_MIN_ZOOM, mapFailed: !$('map-failure').hidden});
+/** The marker of the open listing stands on the roof of the building its point is in; elsewhere it keeps its point. */
+function roofOf(r) {
+  if (!state.view3d || openPlace()?.key !== r.key) return null;
+  const s = state.buildings?.stateOf(r.key);
+  return s && ['inside', 'site'].includes(s.how) && s.distanceM <= PIN_TOLERANCE_M ? state.buildings.anchorOf(r.key) : null;
 }
-/** The site arrived after the camera did: frame it once it is whole, at most twice, never after the reader has moved the map. */
-function onCampus() {
-  updateSpatialLayers();
-  clearTimeout(onCampus.timer);
-  const key = campusPlaces.key;
-  onCampus.timer = setTimeout(() => {
-    const site = state.campus?.rings() || [];
-    if (!state.map || !site.length || state.moved || key !== campusPlaces.key || campusPlaces.n >= 2) return;
-    campusPlaces.n++;
-    const ring = boxRound(site), bounds = ring.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds(ring[0], ring[0])), [dx, dy] = sheetOffset();
-    fitPitched(state.map, bounds, {preset: cameraPreset(), points: site.flat().map(([x, y]) => [x, y, 0]), padding: {top: 90, left: 40, right: 60 + Math.max(0, -2 * dx), bottom: 60 + Math.max(0, -2 * dy)}, maxZoom: 17, minZoom: 14, animate: animate()});
-  }, 450);
+/** What follows the building of the open listing: its line on the card, and the ring round its point, which would lie on the ground under a marker on the roof. */
+function syncOpenPlace() {
+  const r = openPlace(), el = $('place-building');
+  state.places?.select(r && !roofOf(r) ? r.key : '');
+  if (r && el) { const text = buildingText(r); if (el.textContent !== text) el.textContent = text; }
+}
+/** The free part of the map in its own pixels: under the toolbar, above the tray, the key's strip or a phone's sheet. */
+function freeBox() {
+  const el = $('map'), pad = mobilePortrait() || !state.view3d ? cameraPadding() : pitchedPadding();
+  return {left: pad.left, top: pad.top, right: el.clientWidth - pad.right, bottom: el.clientHeight - pad.bottom};
+}
+/** What the camera frames of the open listing: its lit buildings with their roofs, else a square of the ground round its point. */
+function openPoints(r) {
+  const lit = (state.buildings?.features() || []).flatMap(f => f.geometry.coordinates[0].flatMap(([x, y]) => [[x, y, 0], [x, y, state.view3d ? f.properties.display_height_m : 0]]));
+  return lit.length ? lit : squareRound(r.lon, r.lat, 60).map(([x, y]) => [x, y, 0]);
+}
+/**
+ * The camera of an opened listing, wherever it was opened from: from above, with the preset and the closest zoom of its
+ * family; a market larger than that view is fitted to the free part of the map with a margin.
+ */
+function fitOpenPlace(r, {instant = false} = {}) {
+  if (state.framing) return;
+  const preset = state.view3d ? LOOK.cameraOnOpen('point') : 'plan';
+  state.placeFit = state.placeFit?.key === r.key ? {...state.placeFit, times: state.placeFit.times + 1} : {key: r.key, times: 1, moved: false};
+  // The fit tries several cameras. Each may draw the buildings anew for its zoom, and that must not ask for another fit.
+  state.framing = true;
+  try { fitBuilding(state.map, openPoints(r), {box: freeBox(), preset, bearing: state.view3d ? LOOK.open.bearing : 0, maxZoom: LOOK.open.zoom, minZoom: 13, fill: 0.86, animate: animate() && !instant}); } finally { state.framing = false; }
+}
+/**
+ * The buildings of the open listing are read after the camera has gone to its point: it moves again only when a part of
+ * them stands outside the free part of the map, at most twice, and never after the reader has moved the map.
+ */
+function refitOpenPlace() {
+  const r = openPlace(), fit = state.placeFit;
+  if (state.framing || !r || !state.loaded || fit?.key !== r.key || fit.moved || fit.times > 2) return;
+  if (state.map.isMoving()) { state.map.once('moveend', refitOpenPlace); return; }
+  if (!state.buildings?.features().length) return;
+  const box = freeBox(), b = screenBounds(state.map, openPoints(r));
+  if (!b || b.minX < box.left || b.maxX > box.right || b.minY < box.top || b.maxY > box.bottom) fitOpenPlace(r);
+}
+/** The finder found, lost or finished a building of the open listing: the card, the neighbours, the marker and the frame follow. */
+function onBuildings() {
+  syncOpenPlace();
+  updateMassing();
+  state.pins?.layout();
+  refitOpenPlace();
+}
+/**
+ * The grey buildings are context: the neighbours of the open listing (LOOK.around) or of a compact open district are
+ * solid and rounded like its own buildings, which are left out of them, and one that hides them from the camera is see-through.
+ */
+function updateMassing() {
+  if (!state.massing || !state.map) return;
+  const r = openPlace(), lit = r ? state.buildings?.features() || [] : [], {regions, anchors} = massingInput();
+  $('legend-site').hidden = !lit.length;
+  state.massing.setScene(lit.length && state.view3d ? 'ground' : 'default', lit.map(f => ({ring: f.geometry.coordinates[0], height: f.properties.display_height_m})));
+  state.massing.update({regions, hosts: r ? state.buildings?.rings() || [] : [], anchors, enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat})?.catch(e => console.warn('Massing', e));
 }
 
 function installSpatialLayers() {
   const map = state.map;
   state.loaded = true;
+  // MapLibre 5.6.2 can throw in its tile cover when a pitched camera zooms out through 13–14 (js/shell/maplibre-guard.js).
+  guardRetainedTiles(map, maplibregl.getVersion?.());
   const palette = basemapPalette(theme());
   // Places first: their click handler must win over the area under a dot.
   state.places = installPlacesLayer(map, {onSelect: key => selectPlace(key, {fly: false, showPopup: true, fromPin: true})});
-  // Draw order is depth order in MapLibre's 3D pass: the massing tiers sit before the first label layer.
+  // The open listing's building first, then the grey tiers over it, all before the first label layer: a see-through building
+  // writes its depth, so what is drawn after it and stands behind it would be lost (js/shell/scene.js). A modelled height is
+  // believed here: a market also stands in a mall or a tower.
+  state.buildings = installPlaceBuildings(map, {fetchJSON, beforeId: MASSING_BEFORE, scene: LOOK, modelMaxM: null, locateSites: false, onChange: onBuildings,
+    onError: e => console.warn('Buildings unavailable', e?.message || e),
+    colors: () => { const c = getComputedStyle(document.documentElement), of = name => c.getPropertyValue(name).trim(); return {fill: of(LOOK.tokens.place), near: of(LOOK.tokens.edge)}; }});
   state.massing = installMassing(map, {
     beforeId: MASSING_BEFORE, colors: {quiet: palette.massingQuiet, focus: palette.massingFocus, ground: palette.ground},
     tileUrl: t => (state.tileTemplate ? state.tileTemplate.replace('{z}', t.z).replace('{x}', t.x).replace('{y}', t.y) : ''),
     onResult: result => { $('map-status').dataset.massing = `${result.features || 0}`; },
   });
-  // Every building of the open market's checked site (js/shell/venue-campus.js), in the colour of the place being looked at.
-  state.campus = installSiteCampus(map, {fetchJSON, beforeId: MASSING_BEFORE, colors: () => ({fill: getComputedStyle(document.documentElement).getPropertyValue('--map-active-layer').trim()}),
-    onChange: () => onCampus(), onError: e => console.warn('Venue sites unavailable', e?.message || e)});
   state.areas = installAreaLayers(map, {linesBefore: PLACE_LAYERS.context, onSelect: (lvl, index) => selectAreaByLevel(lvl, index, {fromMap: true})});
   state.placesDirty = true;
   updateSpatialLayers();
@@ -880,16 +941,16 @@ function initMap() {
     state.attribObserver = trackAttribution(state.map);
     state.labels = installAreaLabels(state.map, $('map'), {onSelect: (lvl, index) => selectAreaByLevel(lvl, index, {fromMap: true}), reservedBottom: bottomSpace, hostLabel: say('พื้นที่บนแผนที่')});
     state.pins = installPlacePins(state.map, $('map'), {
-      reservedBottom: bottomSpace, nameOf: placeName, kindOf: pinWords,
+      reservedBottom: bottomSpace, nameOf: placeName, kindOf: pinWords, roofOf,
       onSelect: r => selectPlace(r.key, {fly: false, showPopup: true, fromPin: true}),
       onLayout: stats => mapStatus(stats),
     });
     let pinTimer = 0;
-    state.map.on('moveend', () => { clearTimeout(pinTimer); pinTimer = setTimeout(() => { updatePins(); if (state.loaded) updateMassingOnMove(); }, 80); });
+    state.map.on('moveend', () => { clearTimeout(pinTimer); pinTimer = setTimeout(() => { updatePins(); if (state.loaded) { updateMassingOnMove(); syncOpenPlace(); } }, 80); });
     state.map.on('zoomend', () => { if (state.map.getZoom() < LABEL_MIN_ZOOM) mapStatus(); });
     state.map.on('style.load', installSpatialLayers);
     state.map.on('dragstart', cancelPendingFit);
-    state.map.on('movestart', e => { if (e.originalEvent) state.moved = true; });
+    state.map.on('movestart', e => { if (e.originalEvent && state.placeFit) state.placeFit.moved = true; });
     state.map.on('error', e => console.warn('Map resource', e.error?.message || e));
     // A lost WebGL context (a phone under memory pressure): say so and reload once, lean (js/shell/maplibre-guard.js).
     reloadOnContextLoss(state.map);
@@ -897,8 +958,8 @@ function initMap() {
     fetch(TILEJSON_URL).then(r => r.json()).then(j => { state.tileTemplate = j.tiles?.[0] || ''; if (state.loaded) updateSpatialLayers(); }).catch(e => { partial('basemap'); console.warn('TileJSON', e); });
   } catch (e) {
     state.loaded = false; state.initialCameraDone = false;
-    for (const cleanup of [() => state.pins?.dispose(), () => state.labels?.dispose(), () => state.places?.dispose(), () => state.areas?.dispose(), () => state.campus?.dispose(), () => state.massing?.dispose(), () => state.map?.remove()]) { try { cleanup(); } catch (err) { console.warn('Map cleanup', err); } }
-    state.map = null; state.pins = null; state.labels = null; state.places = null; state.areas = null; state.massing = null; state.campus = null;
+    for (const cleanup of [() => state.pins?.dispose(), () => state.labels?.dispose(), () => state.places?.dispose(), () => state.areas?.dispose(), () => state.buildings?.dispose(), () => state.massing?.dispose(), () => state.map?.remove()]) { try { cleanup(); } catch (err) { console.warn('Map cleanup', err); } }
+    state.map = null; state.pins = null; state.labels = null; state.places = null; state.areas = null; state.massing = null; state.buildings = null;
     throw e;
   }
 }

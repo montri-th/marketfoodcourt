@@ -8,6 +8,7 @@
  * obstacle (placeNameLabels). A hidden name never hides a pin: the dot in its group's colour always remains.
  */
 import {hasPoint} from './model.js';
+import {projectPoint} from './camera.js';
 
 export const MAX_LABELS = 120;
 /** Names (and full-size pins) only from this zoom: the 3D overview stays calm. */
@@ -107,8 +108,10 @@ export function placeNameLabels(points, bounds, {limit = MAX_LABELS, height = 22
  * options.nameOf(row): the name a pin shows (the registry's English name on an English page, when it has one).
  * options.kindOf(row): what follows the name in the pin's accessible name (the group, the count status, the cue of a
  *   position not verified).
+ * options.roofOf(row): [lon, lat, metres] when the marker stands on the roof of the building its point is in (the open
+ *   listing), else null. Only the drawn marker moves: the listing keeps its own point.
  */
-export function installPlacePins(map, container, {onSelect, onLayout, reservedBottom = () => 90, nameOf = r => r.name, kindOf = () => ''} = {}) {
+export function installPlacePins(map, container, {onSelect, onLayout, reservedBottom = () => 90, nameOf = r => r.name, kindOf = () => '', roofOf = () => null} = {}) {
   const overlay = document.createElement('div');
   overlay.className = 'store-pin-overlay';
   overlay.setAttribute('aria-label', 'หมุดสถานที่ ใช้ลูกศรเลือกหมุดถัดไป');
@@ -139,8 +142,9 @@ export function installPlacePins(map, container, {onSelect, onLayout, reservedBo
     overlay.classList.toggle('is-midzoom', zoom >= 12 && zoom < 14);
     const projected = [];
     for (const e of entries) {
-      const p = map.project([e.row.lon, e.row.lat]);
-      const visible = isSourceVisible(p, bounds);
+      const roof = roofOf(e.row);
+      const p = roof ? projectPoint(map, roof) : map.project([e.row.lon, e.row.lat]);
+      const visible = Number.isFinite(p.x) && Number.isFinite(p.y) && isSourceVisible(p, bounds);
       e.button.hidden = !visible;
       e.label.hidden = true;
       if (visible) projected.push({id: e.row.key, x: p.x, y: p.y, entry: e, label: e.context ? '' : e.name, labelWidth: e.labelWidth});

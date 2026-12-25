@@ -1,6 +1,6 @@
 {
   "artifact": "CityMETER Market and Food Court — every market and food court listing of the CityMETER research register with its status in the register, against the people of each area, from the country down to the district",
-  "productVersion": "0.1.5",
+  "productVersion": "0.1.6",
   "updatedOn": "2026-12-25",
   "derivedFrom": "CityMETER Grocery 0.5.2 (the demo kind “many points”: same layout, design system and code; docs/new-demo/STARTER.md of the demo hub)",
   "ldsVersion": "0.9.7",
@@ -72,8 +72,8 @@
     "layerOrder": "landcover/water → area fills (before waterway) → 2D footprints → roads → massing tiers → labels → area outlines / selection → place dots → HTML labels and pins",
     "choropleth": "count or density.capita on all 41 LDS samples (rank-41 over the compared children on display-rounded values); fills stop at zoom 9 (provinces) and 12 (districts); EVID-05 measured / measured_zero / no_data / out_of_scope",
     "places": "every filtered listing with a drawn point a WebGL dot fading in at zoom 7–8; focus = the group's colour to zoom 14, context = small grey; from zoom 14 rows in focus become HTML pins with names (≤ 450 pins, ≤ 120 names)",
-    "massing": "city tier (OSM heights, quiet, 3D only) and a rounded focus tier around the open place or a compact open district; context only, never data and never a market's own building",
-    "camera": "plan for anything wider than 0.3°, for areas on mobile portrait and with 3D off · city (pitch 56, bearing 28) for a compact district · model (pitch 60, FOV 14) around an open place",
+    "massing": "city tier (OSM heights, quiet, 3D only) and a rounded focus tier around the open place or a compact open district; context only, never data; the open listing's own building comes from the shared finder (installPlaceBuildings) in the active-layer token, opaque and rounded, and a grey building that hides it is see-through",
+    "camera": "plan for anything wider than 0.3°, for areas on mobile portrait and with 3D off · city (pitch 56, bearing 28) for a compact district · model (pitch 60, FOV 14) around an open place, fitted to its buildings and never closer than zoom 16.5 (js/shell/scene.js, family ground)",
     "breadcrumb": "ประเทศไทย › จังหวัด › อำเภอ/เขต with production keys (province abbreviation, district code); a listing is the heading, not a crumb",
     "areaLabels": "ink chips (--area-label-* tokens, display font, level pictogram, value badge); quiet labels faded; a label only for an area that holds a listing under the current filters, or for the selected area — an area at zero keeps its zero colour and gets no label (0.1.1)"
   },
