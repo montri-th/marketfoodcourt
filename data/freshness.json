@@ -1,0 +1,11 @@
+{
+ "schema": "citymeter-freshness/1",
+ "demo": "marketfoodcourt",
+ "builtOn": "2026-12-26",
+ "sources": [
+  {"id": "listings", "th": "ตลาดและศูนย์อาหาร · ทะเบียนวิจัยสถานที่ค้าปลีก CityMETER", "en": "Markets and food courts · CityMETER retail venue register", "cycle": "round", "newest": "2026-12-14", "readOn": "2026-12-16", "lateAfterDays": 365, "lane": "B", "uses": ["count", "map", "answer", "ranking"], "from": {"newest": "data/markets.json#meta.registry.asOf", "readOn": "data/markets.json#meta.catalog.readOn", "cycle": "DATA_METHOD.md: “ทะเบียนวิจัย”"}},
+  {"id": "area-people", "th": "คนในทะเบียนราษฎรของพื้นที่ · กรมการปกครอง", "en": "Registered population of the area · Department of Provincial Administration", "cycle": "monthly", "newest": "2026-11", "readOn": null, "lateAfterDays": 75, "lane": "A", "uses": ["metric-population", "metric-capita"], "concludes": ["aha-compare", "aha-bars", "unit-compare", "people", "pressed:capita"], "from": {"newest": "data/areas.json#meta.peopleMonth", "cycle": "DATA_METHOD.md: “คนในทะเบียนราษฎรรายเดือน”"}},
+  {"id": "civil-register", "th": "คนในทะเบียนราษฎรรายเดือน · กรมการปกครอง", "en": "Registered population by month · Department of Provincial Administration", "cycle": "monthly", "newest": null, "readOn": null, "lateAfterDays": 75, "lane": "A", "uses": ["population"], "of": {"demo": "administrativearea", "source": "civil-register"}}
+ ],
+ "noFigures": {"data/geo/p/*.json": "outlines and names of areas and lines", "data/geo/provinces.json": "outlines and names of areas and lines"}
+}
