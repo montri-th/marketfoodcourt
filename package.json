@@ -1,6 +1,6 @@
 {
   "name": "citymeter-market-food-court",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "type": "module",
   "description": "CityMETER · Market and Food Court — every market and food court listing of the CityMETER research register with its status in the register, against the people of each area, from the country down to the district",

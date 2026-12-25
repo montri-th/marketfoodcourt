@@ -18,6 +18,7 @@
 import {safeURL, withNoun, districtNoun, countLabel} from './model.js';
 import {formatMetric} from './scales.js';
 import {DATASET, COUNT_STATUS, UNVERIFIED_LABEL} from './dataset.js';
+import {buildingWords} from './shell/venue-campus.js';
 
 const NUMBER = new Intl.NumberFormat('th-TH', {maximumFractionDigits: 0});
 const DEC1 = new Intl.NumberFormat('th-TH', {minimumFractionDigits: 1, maximumFractionDigits: 1});
@@ -258,6 +259,22 @@ export function renderDistrict(p, ctx = {}) {
 
 /* ---------- One listing (a market or a food court) ---------- */
 
+/**
+ * The line that says which building on the map is the open listing's, in the page's language: how it was found and how far
+ * it is from the pin, in the words every demo uses (js/shell/venue-campus.js buildingWords). Pure.
+ *   state       what the shared finder knows of the listing (stateOf); undefined while the map's tiles are not read
+ *   unverified  the listing's point is one the registry has not selected · far: the map is not close enough to read buildings
+ */
+export function buildingLine(state, {lang = 'th', foodcourt = false, unverified = false, far = false, mapFailed = false} = {}) {
+  const en = lang === 'en';
+  if (mapFailed) return en ? 'The map did not load' : 'โหลดแผนที่ไม่สำเร็จ';
+  if (!state) return far ? (en ? 'Zoom in to read the buildings of the map' : 'ซูมเข้าใกล้เพื่ออ่านอาคารจากแผนที่') : en ? 'Reading the buildings of the map…' : 'กำลังอ่านอาคารจากแผนที่…';
+  const words = buildingWords(state, {lang, unit: foodcourt ? (en ? 'food court' : 'ศูนย์อาหาร') : en ? 'market' : 'ตลาด'});
+  const more = state.complete === false ? (en ? ' · reading more of the map' : ' · กำลังอ่านแผนที่เพิ่ม') : '';
+  const note = unverified && state.how !== 'none' ? (en ? ' · the pin’s position is not verified' : ' · ตำแหน่งหมุดยังไม่ยืนยัน') : '';
+  return `${words}${more}${note}`;
+}
+
 export function renderPlace(d, ctx = {}) {
   if (!d) return '';
   const r = d.row;
@@ -293,6 +310,7 @@ export function renderPlace(d, ctx = {}) {
         ${r.typeLabel ? `<dt>ชนิดในทะเบียน</dt><dd>${esc(r.typeLabel)}</dd>` : ''}
         <dt>พื้นที่</dt><dd>${area}</dd>
         <dt>จุดบนแผนที่</dt><dd>${coords}</dd>
+        ${d.located ? `<dt>อาคารบนแผนที่</dt><dd><span id="place-building" data-i18n-skip aria-live="polite">${esc(ctx.building || '')}</span><br><span class="hint">อาคารจากแผนที่ฐาน ความสูงเป็นบริบท ไม่ใช่ค่าที่วัด</span></dd>` : ''}
         <dt>สถานะการนับ</dt><dd>${rule}</dd>
         <dt>แหล่งข้อมูล</dt><dd>${source}${r.checked ? `<br><span class="hint">ทะเบียนตรวจ ${esc(thaiDate(r.checked))}</span>` : ''}</dd>
         <dt>รหัสสถานที่</dt><dd><span class="data-number id-text">${esc(r.id)}</span></dd>
