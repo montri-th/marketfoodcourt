@@ -61,6 +61,10 @@ import {LANG} from './shell/i18n.js';
 import {contextDoc, contextFile, trendAt, trendBlocks, trendSource, validTrend} from './trend-view.js';
 import {guardRetainedTiles, mapBudget, budgetPixelRatio, reloadOnContextLoss} from './shell/maplibre-guard.js';
 import {pageTitle} from './shell/title.js';
+import {installFinder} from './shell/finder.js';
+import {zoneOpen, watchZone} from './shell/zones.js';
+import {installLitPlaces} from './shell/lit-places.js';
+import * as FIND from './find.js';
 import {createMarket} from './shell/market.js';
 import {pageFreshness} from './shell/fresh-line.js';
 import {fetchJSON, ensureProvinceGeo, provinceGeoNow} from './geo-store.js';
@@ -267,7 +271,7 @@ function computeFocus() {
     const ids = children.filter(c => state.focusKeys.includes(areaKey(c))).map(c => c.index);
     if (ids.length) return {level: childLevel, ids, mode: 'explicit'};
   }
-  if (state.autoFocus && state.aha?.top.length) return {level: childLevel, ids: state.aha.top.map(t => t.index), mode: 'auto'};
+  if (state.autoFocus && !zoneOpen() && state.aha?.top.length) return {level: childLevel, ids: state.aha.top.map(t => t.index), mode: 'auto'};
   // No focus: the whole current area carries detail.
   if (lvl === 'country') return {level: 'all', ids: []};
   return {level: 'province', ids: [state.sel.province]};
@@ -856,8 +860,12 @@ function massingInput() {
   return {regions: [], anchors: []};
 }
 
+/** The places whose buildings are coloured: those that pass the filters, while none is open. The grey buildings leave them out. */
+const litPlaces = v => (openPlace() ? [] : state.filtered.filter(r => r.lon >= v.west && r.lon <= v.east && r.lat >= v.south && r.lat <= v.north && hasPoint(r)).map(r => ({id: r.key, lon: r.lon, lat: r.lat, province: M().provinces[r.p]?.abbr || ''})));
+const litRings = () => state.lit?.rings() || [];
 function updateSpatialLayers() {
   if (!state.loaded) return;
+  state.lit?.update();
   if (state.placesDirty) { state.places?.update(state.filtered); state.placesDirty = false; }
   state.places?.setFocus(state.focus);
   state.areas?.update(areaLayerModel());
@@ -948,7 +956,7 @@ function updateMassing() {
   const r = openPlace(), lit = r ? state.buildings?.features() || [] : [], {regions, anchors} = massingInput();
   $('legend-site').hidden = !lit.length;
   state.massing.setScene(lit.length && state.view3d ? 'ground' : 'default', lit.map(f => ({ring: f.geometry.coordinates[0], height: f.properties.display_height_m})));
-  state.massing.update({regions, hosts: r ? state.buildings?.rings() || [] : [], anchors, enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat})?.catch(e => console.warn('Massing', e));
+  state.massing.update({regions, hosts: r ? state.buildings?.rings() || [] : litRings(), anchors, enabled: true, city: state.view3d, zoom: state.map.getZoom(), latitude: state.map.getCenter().lat})?.catch(e => console.warn('Massing', e));
 }
 
 function installSpatialLayers() {
@@ -959,6 +967,9 @@ function installSpatialLayers() {
   const palette = basemapPalette(theme());
   // Places first: their click handler must win over the area under a dot.
   state.places = installPlacesLayer(map, {onSelect: key => selectPlace(key, {fly: false, showPopup: true, fromPin: true})});
+  // While nothing is open, the places of a close view stand in their buildings (js/shell/lit-places.js).
+  try { state.lit = installLitPlaces(map, {places: litPlaces, fetchJSON, scene: LOOK, beforeId: MASSING_BEFORE, onChange: () => updateSpatialLayers(), onSelect: ({id}) => selectPlace(id, {fly: false, showPopup: true, fromPin: true}), legend: document.querySelector('#map-legend .legend-marks')}); }
+  catch (e) { state.lit = null; console.warn('Place buildings unavailable', e); }
   // The open listing's building first, then the grey tiers over it, all before the first label layer: a see-through building
   // writes its depth, so what is drawn after it and stands behind it would be lost (js/shell/scene.js). A modelled height is
   // believed here: a market also stands in a mall or a tower.
@@ -1222,6 +1233,10 @@ async function init() {
     try { $('theme').value = localStorage.getItem(THEME_KEY) || 'auto'; } catch {}
     applyTheme();
     wireEvents();
+    // A name typed opens what it names (js/shell/finder.js; the names of this page: js/find.js).
+    state.finder = installFinder({register: FIND, context: () => state.model});
+    // A neighbourhood of this kind lies over the view: every shop it counts is on the map, whatever the page put in focus by itself.
+    watchZone(() => { update(); });
     // A link to a district or a subdistrict waits a moment for the outlines of its province, so the page opens on it.
     if (state.sel.district >= 0) await Promise.race([subs.ensure(openDistrict()), new Promise(resolve => setTimeout(resolve, 2500))]);
     onOutlines.ready = true;
