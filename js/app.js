@@ -56,6 +56,7 @@ import {LOOK} from './look.js';
 import {buildBreadcrumb, renderBreadcrumb, breadcrumbText, PRODUCTION_DATASET} from './breadcrumb.js';
 import {createCodec, createNavigator, parseTime} from './shell/url.js';
 import {createSubLevel, districtOfCode, provinceOfCode, fitArea} from './sublevel.js';
+import {openParts, refill} from './shell/parts.js';
 import {buildListingModel, buildSubProfile, levelClasses} from './listing-level.js';
 import {LANG} from './shell/i18n.js';
 import {contextDoc, contextFile, trendAt, trendBlocks, trendSource, validTrend} from './trend-view.js';
@@ -214,7 +215,7 @@ function applyTheme() {
 
 /* ---------- อำเภอ/เขต → ตำบล/แขวง (js/sublevel.js, js/listing-level.js, js/shell/subareas.js) ---------- */
 const subs = createSubLevel({
-  fetchJSON, lang: LANG, dataset: PRODUCTION_DATASET, index: () => ({}), buildModel: buildListingModel,
+  fetchJSON: outlineJSON, lang: LANG, dataset: PRODUCTION_DATASET, index: () => ({}), buildModel: buildListingModel,
   pointOf: r => (hasPoint(r) ? [r.lon, r.lat] : null),
   opens: metric => metric === 'count',
   words: {
@@ -286,6 +287,36 @@ function rowInFocus(r, focus) {
   }
 }
 
+// ---- the register arrives in parts (js/shell/parts.js): the exact points of a province come when it is looked into ----
+/** The provinces of some records, and of what stands round them. */
+const partsOf = rows => [...rows.map(r => (r && r.p >= 0 ? M().provinces[r.p].abbr : '')), ...state.parts.near(rows.map(r => [r?.lon, r?.lat]))];
+/** A place opens with its exact point, and those round it: their parts are read first. True while they are on their way. */
+function waitFor(rows, again) {
+  if (!state.parts || state.parts.whole || state.parts.has(partsOf(rows))) return false;
+  $('panel').setAttribute('aria-busy', 'true');
+  state.parts.need(partsOf(rows)).then(() => { $('panel').removeAttribute('aria-busy'); again(); });
+  return true;
+}
+/** What the view looks into: the open province. The map asks for what it shows by itself (parts.follow). */
+const lookInto = () => (!state.parts || state.parts.whole ? null : state.parts.need([province()?.abbr]));
+const openRows = () => (state.panel.mode === 'place' ? [rowByKey(state.panel.id)].filter(Boolean) : []);
+const LATE = Object.freeze(['lon', 'lat', 'source', 'sourceSite', 'checked']);
+/** Parts have come: the same markets say their points and their sources exactly now. The view, the panel and the camera stay as they are. */
+function onParts([rows]) {
+  refill(M().rows, buildModel(state.raw, state.rawAreas).rows, LATE, r => r.key);
+  drawAgain();
+}
+function drawAgain() {
+  if (!state.started || !state.loaded) return;
+  updatePins();
+  updateSpatialLayers();
+}
+/** The outlines of a province are read after its places are here in full, so its subdistricts are counted once and rightly. */
+async function outlineJSON(resource, options) { await state.parts?.need([/([A-Z]{3})\.json$/.exec(resource)?.[1]]); return fetchJSON(resource, options); }
+/** The longest the page waits, at its start, for the exact points of what it opens on. */
+const PART_WAIT_MS = 2500;
+const forParts = asked => Promise.race([asked, new Promise(resolve => setTimeout(resolve, PART_WAIT_MS))]);
+
 function update({fit = false} = {}) {
   const m = M();
   const fkey = JSON.stringify(state.filters);
@@ -322,6 +353,7 @@ function update({fit = false} = {}) {
   }
   drawChart();
   renderTable();
+  lookInto();
   saveURL();
   ensureGeometry();
   announce(`${breadcrumbText(currentCrumbs())}: ${num(state.scopeRows.length)} รายการ`);
@@ -555,6 +587,7 @@ function selectAreaByLevel(lvl, index, opts) {
 function selectPlace(key, {fly = true, showPopup = false, fromPin = false} = {}) {
   const r = rowByKey(key);
   if (!r) return;
+  if (waitFor([r], () => selectPlace(key, {fly, showPopup, fromPin}))) return;
   cancelPendingFit();
   if (!(state.panel.mode === 'place' && state.panel.id === key)) pushHistory();
   state.panel = {mode: 'place', id: key};
@@ -962,6 +995,7 @@ function updateMassing() {
 function installSpatialLayers() {
   const map = state.map;
   state.loaded = true;
+  state.parts.follow(state.map);
   // MapLibre 5.6.2 can throw in its tile cover when a pitched camera zooms out through 13–14 (js/shell/maplibre-guard.js).
   guardRetainedTiles(map, maplibregl.getVersion?.());
   const palette = basemapPalette(theme());
@@ -1077,7 +1111,9 @@ function updateMassingOnMove() {
 
 async function startMap() {
   const el = $('map-failure');
-  try { await loadMapLibrary(); el.hidden = true; initMap(); }
+  // The places in view are drawn on their exact points: they come while the map's own code does.
+  const near = lookInto();
+  try { await loadMapLibrary(); await forParts(near); el.hidden = true; initMap(); }
   catch (e) {
     el.hidden = false;
     el.innerHTML = `<p>โหลดแผนที่ไม่สำเร็จ ข้อมูล ตาราง และกราฟยังใช้งานได้</p><p class="hint" translate="no">${esc(e.message || '')}</p><button type="button" class="btn">ลองโหลดแผนที่ใหม่</button>`;
@@ -1130,6 +1166,7 @@ function restoreFromHistory() {
   for (const k of FIELDS) state.filters[k] = '';
   Object.assign(state, {sel: {...NO_SELECTION}, sub: '', metric: 'count', view: 'ranking', focusKeys: [], autoFocus: true, panel: {mode: 'overview', id: ''}, history: [], t: ''});
   restoreFromURL();
+  if (waitFor(openRows(), restoreFromHistory)) return;
   state.popup?.remove(); state.popup = null;
   $('toggle-3d').setAttribute('aria-pressed', String(state.view3d));
   update({fit: true});
@@ -1190,6 +1227,7 @@ function wireEvents() {
  * here, by part: [Thai name, Thai effect, English name, English effect].
  */
 const PARTIAL = {
+  'parts': ['จุดละเอียดของบางจังหวัด', 'จุดของจังหวัดนั้นอาจคลาดได้ราวหนึ่งกิโลเมตร ชื่อและจำนวนยังใช้ได้', 'Exact points of some provinces', 'Points there may be off by about a kilometre; names and counts still hold'],
   'data/geo/provinces.json': ['กรอบจังหวัด', 'แผนที่ไม่แสดงขอบและสีของจังหวัด ตัวเลขในแผงและตารางยังครบ', 'Province outlines', 'The map shows no province outlines or colours; the figures in the panel and the table are complete'],
   'subareas': ['ขอบเขตแขวง/ตำบล', 'หน้านี้แสดงได้ถึงระดับเขต/อำเภอ ตัวเลขของเขต/อำเภอยังครบ', 'Subdistrict outlines', 'The page goes down to districts only; the figures of a district are complete'],
   'districts': ['ขอบเขตอำเภอของจังหวัดที่เปิด', 'แผนที่ไม่แสดงขอบและสีของอำเภอ ตัวเลขในแผงและตารางยังครบ', 'District outlines of the open province', 'The map shows no district outlines or colours; the figures in the panel and the table are complete'],
@@ -1209,6 +1247,8 @@ async function init() {
     for (const i of [0, 1]) if (results[i].status === 'rejected') throw results[i].reason;
     // A file that did not load is said on the page.
     resources.forEach((r, i) => { if (results[i].status === 'rejected') partial(r); });
+    [state.raw, state.rawAreas] = [results[0].value, results[1].value];
+    state.parts = openParts(state.raw, {fetchJSON, onChange: onParts, onError: e => { partial('parts'); console.warn('Part of the register unavailable', e?.message || e); }});
     state.model = buildModel(results[0].value, results[1].value);
     registerDataNames(state.model);
     if (results[2].status === 'fulfilled' && validProvinceFrames(results[2].value)) state.provinceGeo = results[2].value;
@@ -1229,6 +1269,8 @@ async function init() {
     $('legend-unverified').hidden = !m.rows.some(r => r.unverified);
 
     restoreFromURL();
+    // A link to a place opens on its exact point: its part is waited for a moment, never longer.
+    if (openRows().length) await forParts(state.parts.need(partsOf(openRows())));
     $('toggle-3d').setAttribute('aria-pressed', String(state.view3d));
     try { $('theme').value = localStorage.getItem(THEME_KEY) || 'auto'; } catch {}
     applyTheme();
@@ -1242,6 +1284,7 @@ async function init() {
     onOutlines.ready = true;
     update();
     if (state.panel.mode !== 'overview') openMobilePanel();
+    state.started = true;
     window.dispatchEvent(new CustomEvent('citymeter:ready'));
     startMap();
   } catch (e) {
