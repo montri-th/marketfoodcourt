@@ -1,4 +1,6 @@
-# Verification record — Market and Food Court 0.1.9 (2026-12-25)
+# Verification record — Market and Food Court 0.1.10 (2026-12-31)
+
+**Release 0.1.10 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point and shows the neighbourhoods where this kind of business gathers. No data file changes. This demo's own tests pass.
 
 **Release 0.1.9 (2026-12-26, cache tag `20261226-r1`):** citymeter-shell 0.10.1: the dataset picker lists Non-bank, in Location. No data file changes. This demo's own tests pass.
 
